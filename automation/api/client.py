@@ -5,11 +5,23 @@ import requests
 
 SEED_IDS = set(range(1, 12))  # the 11 original offenders - never delete
 
+# Functions called with every response this client receives (request + response).
+# Empty by default. The test-management platform plugin (platform_reporter.py) adds one to
+# record request/response evidence and register created test data. Tests are unaffected.
+response_observers = []
+
+
+def _notify_observers(response, *args, **kwargs):
+    for observer in response_observers:
+        observer(response)
+    return response
+
 
 class OffenderApi:
     def __init__(self, base_url):
         self.api = f"{base_url.rstrip('/')}/api"
         self.session = requests.Session()
+        self.session.hooks["response"].append(_notify_observers)
 
     def list_offenders(self, search=None, page=1, page_size=5):
         params = {"page": page, "pageSize": page_size}

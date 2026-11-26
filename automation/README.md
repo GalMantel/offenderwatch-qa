@@ -199,7 +199,28 @@ When a bug's status changes (Open → Fixed → Retest → Closed), edit `docs/b
 **Verdict rule:** NO-GO if any Critical/High defect is not Closed, any requirement has a failing
 test case, or the automation run has unexpected failures/XPASS. Otherwise GO.
 
-## 7. Project structure
+## 7. Reporting into the test-management platform (Part 5)
+
+`platform_reporter.py` is a pytest plugin, loaded by the root `conftest.py`. It reports a run
+into the platform **while it executes**: every scenario as queued, running and finished, with
+its evidence and the test data it created. It is switched on only when `PLATFORM_URL` is set,
+so `pytest` and `run_all.ps1` work exactly as before.
+
+```powershell
+$env:PLATFORM_URL = "http://localhost:5080"
+pytest --base-url <environment URL>
+```
+
+Normally the platform starts pytest itself and also passes `PLATFORM_RUN_ID`. If
+`--base-url` does not match the run's environment, the plugin aborts the run (exit code 4).
+If the platform cannot be reached, the suite still runs and prints a warning. The plugin
+never changes a test result.
+
+`api/client.py` has one small hook for the plugin, `response_observers`, which is empty by
+default. Through it the plugin records each request/response as evidence, and registers every
+offender and location point that the API answers with `201`.
+
+## 8. Project structure
 
 ```
 automation/
@@ -209,6 +230,8 @@ automation/
 │   ├── conftest.py          # fixtures: api, cleanup, new_offender
 │   ├── api/                 # API tests (marker: api)
 │   └── ui/                  # UI tests (marker: ui)
+├── conftest.py              # loads platform_reporter (inactive unless PLATFORM_URL is set)
+├── platform_reporter.py     # pytest plugin: live reporting into the Part 5 platform
 ├── docs/                    # test_cases.csv, bugs.csv: dashboard inputs
 ├── generate_dashboard.py    # builds reports/dashboard.html from docs/ and reports/junit.xml
 ├── run_all.ps1              # tests + dashboard in one command

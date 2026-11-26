@@ -58,6 +58,7 @@ to delete a parent that history points to.
 | `POST /api/environments/{id}/default` | 01 | Make an environment the default for new runs. |
 | `GET /api/runs`, `GET /api/runs/{id}` | 02 | Runs list (newest first, with totals and duration) and one run with every scenario result and its evidence. |
 | `GET /api/evidence/{id}` | 08 | Download an evidence file. |
+| `GET /api/test-data?environmentId=&runId=&status=` | 06 | Accumulated test data, with the run and scenario that created it. |
 
 No URL of the application under test is hard-coded anywhere: environments are created in the
 UI or through this API.
@@ -76,6 +77,7 @@ the node id), so a runner never needs to know the platform's database ids.
 | 4 | `POST /api/runs/{id}/scenarios/started` `{externalId}` | Scenario → **Running**. |
 | 5 | `POST /api/runs/{id}/scenarios/finished` `{externalId, outcome, durationMs, bugRef, failureMessage, stackTrace}` | Scenario → **Finished**, and its result is frozen. A scenario that was not collected can be reported here if it is described inline. |
 | 6 | `POST /api/results/{resultId}/evidence` (multipart: `kind`, `file`) | Attaches a log, screenshot or request/response file. |
+| – | `POST /api/runs/{id}/test-data` `{kind, externalId, parentExternalId?, scenarioExternalId?}` | Registers data a scenario created on the target (TM-06). Can be called at any point while the run is open; registering the same record twice is harmless. |
 | 7 | `POST /api/runs/{id}/finish` `{status: Completed \| Stopped \| Aborted}` | Ends the run. Scenarios that never finished become **NotRun**, and the totals are stored. |
 
 **Outcomes and totals.** A runner reports one of `Passed`, `Failed`, `Error`, `ExpectedFail`,
@@ -91,6 +93,46 @@ the node id), so a runner never needs to know the platform's database ids.
 **Frozen history.** A finished run accepts no more events or evidence (409), a finished scenario
 cannot be reported again (409), and a later run of the same test creates a new result row; it
 never touches an earlier one.
+
+### The pytest side (`automation/platform_reporter.py`)
+
+**Integration model: Push (§5.2).** A pytest plugin reports each event the moment pytest
+raises it. The alternative, Orchestrated (parse the runner's output stream), was rejected for
+these reasons:
+
+- **Live states come straight from pytest's hooks.** Collection finished → all *Queued*;
+  `pytest_runtest_logstart` → *Running*; the reports of setup, call and teardown → the result.
+  Nothing is parsed from console text, so a change of output format cannot break the platform.
+- **Expected failures keep their meaning.** pytest itself decides xfail, strict XPASS and skip.
+  The plugin maps that decision 1:1 onto `ExpectedFail` / `UnexpectedPass` / `Skipped`, and
+  takes `BUG-xx` from the xfail reason.
+- **Evidence exists only inside the test process.** That means the Playwright `page` (for a
+  screenshot taken *before* teardown closes it), each request/response the client makes, and
+  the ids of the data a test created.
+- **Data from a stopped run is still known.** Test data is registered when the API creates it,
+  not at clean-up. If a run is killed, the `cleanup` fixture never runs, but the platform
+  still knows what to delete (TM-06).
+
+The platform still **starts** pytest itself (step 4), so a run can be started and stopped
+from the UI. Only the reporting direction is push.
+
+| Captured | How |
+|---|---|
+| Layer, TC ids, requirement ids | `api` / `ui` markers, and the first docstring line `TC-xx \| FR-xx, API-xx` |
+| Outcome | setup / call / teardown reports: setup error → `Error`, xfail → `ExpectedFail`, `[XPASS(strict)]` → `UnexpectedPass`, teardown error after a pass → `Error` |
+| Failure message + stack trace | the exception (`exconly`) and pytest's full failure report |
+| Log | each phase with its result and duration, captured stdout / stderr / logging, every HTTP call (`[http] POST … -> 201`), and the failure, in execution order |
+| UI screenshot | taken while the page is still open: when the test body ends (final state), or at the failure (`FailureScreenshot`) |
+| API request/response | every call the scenario made, as JSON. `final` = the last call of the **test body**. For a failure, that is the request/response just before the failing assertion. The clean-up `DELETE` in teardown is never taken for the call under test. |
+| Test data | every `POST /api/offenders` or `…/locations` answered with `201`, attributed to the run and the scenario. A bug that accepts an invalid payload (BUG-04…07, BUG-13) still creates data, so that data is registered too. |
+
+The application returns no id for a created location point. Such a point is recorded as
+`{offenderId}@{timestamp}`, which is enough to show it and attribute it.
+
+**Safety rules.** The plugin never fails a test: if the platform is unreachable it warns and
+the suite goes on. It refuses to report into a run whose environment URL differs from
+`--base-url` (the run is aborted, exit code 4), so a run never claims to have tested a URL it
+did not test.
 
 ## 5. Evidence storage (TM-08)
 
