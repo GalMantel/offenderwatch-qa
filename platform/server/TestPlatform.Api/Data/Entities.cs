@@ -46,11 +46,15 @@ public class Run
     public DateTime? FinishedAt { get; set; }
 
     // Totals are stored when the run ends, so the runs list does not aggregate every result.
+    // Failed = Failed + Error + UnexpectedPass: everything nobody expected.
+    // ExpectedFailed = known bugs (xfail / BUG-xx), counted apart from real failures.
     public int Total { get; set; }
     public int Passed { get; set; }
     public int Failed { get; set; }
     public int ExpectedFailed { get; set; }
     public int Skipped { get; set; }
+    /// <summary>Scenarios that never finished because the run was stopped or aborted.</summary>
+    public int NotRun { get; set; }
 
     public List<TestResult> Results { get; set; } = [];
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TestPlatform.Api.Data;
+using TestPlatform.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,9 @@ Directory.CreateDirectory(Path.GetDirectoryName(connection.DataSource)!);
 
 builder.Services.AddDbContext<PlatformDbContext>(o => o.UseSqlite(connection.ToString()));
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<RunReporter>();
+builder.Services.AddScoped<EvidenceStore>();
+builder.Services.AddSingleton<IRunEvents, NoRunEvents>(); // replaced by SignalR in step 4
 
 // --- Web API ----------------------------------------------------------------------
 builder.Services.AddControllers()
@@ -45,13 +49,16 @@ using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Database.Migrate();
 }
 
-// An attempt to rewrite history is a client error (409), not a server crash.
+// Refused requests and attempts to rewrite history are client errors (4xx), not crashes.
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-    var (status, title) = error is AppendOnlyViolationException
-        ? (StatusCodes.Status409Conflict, error.Message)
-        : (StatusCodes.Status500InternalServerError, "Unexpected server error.");
+    var (status, title) = error switch
+    {
+        ApiException api => (api.StatusCode, api.Message),
+        AppendOnlyViolationException => (StatusCodes.Status409Conflict, error.Message),
+        _ => (StatusCodes.Status500InternalServerError, "Unexpected server error."),
+    };
     context.Response.StatusCode = status;
     await Results.Problem(title: title, statusCode: status).ExecuteAsync(context);
 }));

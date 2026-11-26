@@ -66,7 +66,8 @@ namespace TestPlatform.Api.Data.Migrations
                     Passed = table.Column<int>(type: "INTEGER", nullable: false),
                     Failed = table.Column<int>(type: "INTEGER", nullable: false),
                     ExpectedFailed = table.Column<int>(type: "INTEGER", nullable: false),
-                    Skipped = table.Column<int>(type: "INTEGER", nullable: false)
+                    Skipped = table.Column<int>(type: "INTEGER", nullable: false),
+                    NotRun = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {

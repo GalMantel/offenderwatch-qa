@@ -15,7 +15,7 @@ namespace TestPlatform.Api.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.23");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("TestPlatform.Api.Data.Evidence", b =>
                 {
@@ -89,6 +89,9 @@ namespace TestPlatform.Api.Data.Migrations
 
                     b.Property<DateTime?>("FinishedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("NotRun")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Passed")
                         .HasColumnType("INTEGER");

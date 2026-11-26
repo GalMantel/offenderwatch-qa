@@ -40,6 +40,7 @@ CREATE TABLE "Runs" (
     "Failed" INTEGER NOT NULL,
     "ExpectedFailed" INTEGER NOT NULL,
     "Skipped" INTEGER NOT NULL,
+    "NotRun" INTEGER NOT NULL,
     CONSTRAINT "FK_Runs_Environments_EnvironmentId" FOREIGN KEY ("EnvironmentId") REFERENCES "Environments" ("Id") ON DELETE RESTRICT
 );
 
@@ -107,7 +108,7 @@ CREATE UNIQUE INDEX "IX_TestResults_RunId_TestCaseId" ON "TestResults" ("RunId",
 CREATE INDEX "IX_TestResults_TestCaseId" ON "TestResults" ("TestCaseId");
 
 INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261126075516_InitialCreate', '9.0.23');
+VALUES ('20261126083223_InitialCreate', '10.0.15');
 
 COMMIT;
 
