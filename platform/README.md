@@ -412,9 +412,11 @@ call the *Start run* button makes):
 | #17 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | Final complete run on the committed code (`eeb8ca0`, clean), so Gal's verdict rests on complete, current evidence. |
 
 **The suite has grown since these recordings.** They ran the 26 scenarios of commit `eeb8ca0`.
-A later review added 8 scenarios, so a run started today shows **34 scenarios: 7 passed, 27
-known bugs, 0 failed**. The added scenarios are TC-45 (stats counts match the data), a
-national-ID case for TC-19, and 6 more invalid location values for TC-38..41. Every existing
+A later review added 25 scenarios, so a run started today shows **51 scenarios: 16 passed, 35
+known bugs, 0 failed**. The additions: TC-45 (stats counts match the data), a national-ID case
+for TC-19, 6 more invalid location values for TC-38..41, TC-24 and TC-42 (unknown offender),
+TC-48 (edit keeps the date of birth), TC-49 (PUT validation, BUG-16), TC-50/TC-51 (PUT and
+DELETE on an unknown id) and TC-52 (out-of-range paging parameters). Every existing
 test kept its name, so its history continues across old and new runs. New scenarios start
 their history at the first run that includes them, and the totals of old runs are not
 recalculated. That follows the append-only rule (TM-05).

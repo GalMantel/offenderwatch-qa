@@ -20,6 +20,7 @@ Summary table (dashboard input): [automation/docs/bugs.csv](automation/docs/bugs
 | BUG-13 | API accepts invalid location values | High | High | FR-10, API-03 | API | Open |
 | BUG-14 | UI add-location form accepts invalid values | High | High | FR-10 | UI | Open |
 | BUG-15 | Offender page crashes when signal > 5 | Critical | High | FR-07, FR-08, FR-09 | UI | Open |
+| BUG-16 | PUT accepts invalid offender data (no validation on edit) | High | High | API-03, FR-03, FR-04 | API | Open |
 
 ---
 
@@ -423,5 +424,48 @@ Uncaught RangeError: Invalid count value: -1
 - Offenders without such a point (e.g. David Cohen) display normally.
 
 **Impact:** A single bad reading, from a device or a wrong manual entry, makes the offender impossible to monitor. The operator loses the map, the trail and the battery/signal information completely.
+
+**Status:** Open
+
+---
+
+## BUG-16: PUT /api/offenders/{id} accepts invalid data; edits bypass every validation rule
+
+- **Severity:** High · **Priority:** High
+- **Requirement:** API-03 ("POST/PUT endpoints enforce the same validation rules"), FR-03, FR-04
+- **Environment:** `/AQApplication/Gal`, offender id 918 (created for this test, deleted afterwards), verified 2026-11-26
+- **Layer:** API (no validation on the update endpoint)
+
+**Steps to reproduce**
+1. Create an offender with valid data (`POST /api/offenders`), and a second one to borrow its national ID.
+2. Send `PUT /api/offenders/918` with the offender's full current payload, changing one field each time to an invalid value:
+   - `firstName: ""`
+   - `lastName: ""`
+   - `nationalId: ""`
+   - `nationalId:` the second offender's national ID (duplicate)
+   - `dateOfBirth: "2099-01-01"` (future)
+   - `riskLevel: "Extreme"`
+   - `status: "Sleeping"`
+3. After each request, call `GET /api/offenders/918`.
+
+**Expected:** HTTP 400 with an error description for each request, and the stored offender unchanged (API-03, FR-03).
+
+**Actual:** All 7 requests return **200 OK**, and each invalid value is stored. For example, after the first request the offender has `firstName: ""`, and after the last one `status: "Sleeping"`.
+
+**Layer evidence:**
+
+| Invalid value | `POST` (create) | `PUT` (update) |
+|---|---|---|
+| `firstName: ""` | **400** `"First name is required."` | 200, stored |
+| `lastName: ""` | 201 (BUG-04) | 200, stored |
+| `nationalId: ""` | 201 (BUG-04) | 200, stored |
+| duplicate `nationalId` | 201 (BUG-05) | 200, stored |
+| future `dateOfBirth` | 201 (BUG-06) | 200, stored |
+| `riskLevel: "Extreme"` | 201 (BUG-07) | 200, stored |
+| `status: "Sleeping"` | 201 (BUG-07) | 200, stored |
+
+The first row isolates the defect. Create rejects an empty first name, so the server has a rule for it, but update does not apply that rule. Update is a separate code path with no validation at all, so fixing BUG-04..BUG-07 on create would not fix it. The not-found handling of the same endpoint works (`PUT /api/offenders/999999` → 404), so the request reaches the update logic and is accepted there.
+
+**Impact:** Any client, or a future change to the edit form, can blank out an offender's name or national ID, duplicate another person's ID, or set a risk level and status the console does not understand. Create-time validation gives no protection, because every record can be edited into an invalid state afterwards.
 
 **Status:** Open

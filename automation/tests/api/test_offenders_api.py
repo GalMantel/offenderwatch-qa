@@ -181,3 +181,75 @@ def test_invalid_location_returns_400(api, new_offender, field, value):
     """TC-38..TC-41 | FR-10, API-03"""
     response = api.add_location(new_offender["id"], valid_location(**{field: value}))
     assert response.status_code == 400
+
+# ---------- Not-found handling and paging edge cases ----------
+
+@pytest.mark.xfail(reason="BUG-08: trail of unknown offender returns 200 [] instead of 404", raises=AssertionError)
+def test_unknown_offender_trail_returns_404(api):
+    """TC-24 | API-02"""
+    assert api.get_trail(999999).status_code == 404
+
+
+def test_add_location_to_unknown_offender_returns_404(api):
+    """TC-42 | API-02, FR-10"""
+    assert api.add_location(999999, valid_location()).status_code == 404
+
+
+def test_update_unknown_offender_returns_404(api):
+    """TC-50 | API-02"""
+    assert api.update_offender(999999, valid_offender()).status_code == 404
+
+
+def test_delete_unknown_offender_returns_404(api):
+    """TC-51 | API-02, FR-05"""
+    assert api.delete_offender(999999).status_code == 404
+
+
+@pytest.mark.parametrize("page, page_size", [(0, 5), (-1, 5), (1, 0), (1, -5)])
+def test_out_of_range_paging_params_give_consistent_metadata(api, page, page_size):
+    """TC-52 | API-01"""
+    response = api.list_offenders(page=page, page_size=page_size)
+    assert response.status_code in (200, 400)  # rejecting is fine; crashing is not
+    if response.status_code == 200:
+        body = response.json()
+        # The metadata must describe the page actually returned.
+        assert body["page"] >= 1 and body["pageSize"] >= 1
+        assert len(body["items"]) <= body["pageSize"]
+        assert body["items"] == api.list_offenders(page=body["page"], page_size=body["pageSize"]).json()["items"]
+
+
+def test_page_past_the_end_is_empty_with_correct_totals(api):
+    """TC-52 | API-01"""
+    total = api.list_offenders().json()["total"]
+    body = api.list_offenders(page=999, page_size=5).json()
+    assert body["items"] == []
+    assert body["total"] == total
+
+
+# ---------- PUT validation (API-03: POST/PUT enforce the same rules) ----------
+
+@pytest.mark.xfail(reason="BUG-16: PUT /api/offenders/{id} does not validate its payload", raises=AssertionError)
+@pytest.mark.parametrize("field, value", [
+    ("firstName", ""),
+    ("lastName", ""),
+    ("nationalId", ""),
+    ("nationalId", "DUPLICATE"),   # replaced by another offender's national ID
+    ("dateOfBirth", "FUTURE"),     # replaced by a date one year from today
+    ("riskLevel", "Extreme"),
+    ("status", "Sleeping"),
+])
+def test_update_with_invalid_value_returns_400(api, new_offender, cleanup, field, value):
+    """TC-49 | API-03, FR-03, FR-04"""
+    if value == "DUPLICATE":
+        other = api.create_offender(valid_offender())
+        require(other.status_code == 201, f"create returned {other.status_code}")
+        cleanup.append(other.json()["id"])
+        value = other.json()["nationalId"]
+    elif value == "FUTURE":
+        value = (date.today() + timedelta(days=365)).isoformat()
+    payload = {k: new_offender[k] for k in
+               ("firstName", "lastName", "nationalId", "dateOfBirth", "riskLevel", "status")}
+    response = api.update_offender(new_offender["id"], {**payload, field: value})
+    assert response.status_code == 400
+    # Nothing may be saved when the request is rejected.
+    assert api.get_offender(new_offender["id"]).json()[field] == new_offender[field]

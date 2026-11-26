@@ -116,3 +116,10 @@ def test_offender_page_survives_bad_signal(ui, api, ui_offender):
     expect(ui.trail_row(77)).to_be_visible(timeout=5000)
     expect(ui.battery_reading(77)).to_be_visible()
     assert errors == [], f"JavaScript errors on page: {errors}"
+
+def test_edit_without_changes_keeps_date_of_birth(ui, api, ui_offender):
+    """TC-48 | FR-04, FR-06  (the list shows the date wrongly, BUG-03; the form must not save it wrongly)"""
+    ui.search(ui_offender["lastName"])
+    ui.edit_offender(ui_offender["lastName"], ui_offender["firstName"])  # open Edit, change nothing, Save
+    saved = api.get_offender(ui_offender["id"]).json()
+    assert saved["dateOfBirth"] == ui_offender["dateOfBirth"]

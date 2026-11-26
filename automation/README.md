@@ -76,7 +76,7 @@ failure caused by a documented bug is reported separately from a new problem.
 | **FAILED** | A failure **nobody expected**: a regression, a new defect, or a broken test. | Investigate. This is the result that matters. |
 | **XPASS(strict)** → shown as FAILED | A known-bug test **passed**. Either the bug was fixed, or the test no longer reproduces it. | Retest the bug. If it is fixed, close the bug and remove the `xfail` mark. |
 
-**Healthy baseline today:** `7 passed, 27 xfailed`, with no FAILED.
+**Healthy baseline today:** `16 passed, 35 xfailed`, with no FAILED.
 
 ### Why every `xfail` has `raises=AssertionError`
 
@@ -147,15 +147,16 @@ Each row is one `xfail` test. Test case IDs refer to the test case suite (Part 1
 | BUG-05 | High | `test_duplicate_national_id_returns_400` | API | TC-20 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-06 | Medium | `test_future_date_of_birth_returns_400` | API | TC-21 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-07 | Medium | `test_invalid_enum_value_returns_400` ×2 (riskLevel "Extreme", status "Sleeping") | API | TC-22 | FR-03, API-03 | `assert 201 == 400` |
-| BUG-08 | Medium | `test_unknown_offender_returns_404` | API | TC-23 | API-02 | `assert 200 == 404` |
+| BUG-08 | Medium | `test_unknown_offender_returns_404`, `test_unknown_offender_trail_returns_404` | API | TC-23, TC-24 | API-02 | `assert 200 == 404` |
 | BUG-09 | Critical | `test_edit_keeps_unchanged_risk_level` | UI | TC-28 | FR-04 | `assert 'Low' == 'High'` |
 | BUG-10 | High | `test_delete_offender_removes_trail` | API | TC-30 | FR-05, API-05 | `assert 498 == (498 - 1)`: stored point total unchanged after delete |
 | BUG-11 | High | `test_trail_is_chronological` | API | TC-32 | API-04, FR-07 | timestamps not in ascending order |
 | BUG-12 | High | `test_latest_reading_shows_newest_point` | UI | TC-34 | FR-09 | newest point's battery not shown |
 | BUG-13 | High | `test_invalid_location_returns_400` ×10 (lat 91 / 90.0001 / −91, lon 180.5 / −181, speed −1, battery −1 / 101, signal 0 / 6) | API | TC-38..41 | FR-10, API-03 | `assert 201 == 400` |
 | BUG-15 | Critical | `test_offender_page_survives_bad_signal` | UI | TC-44 | FR-07, FR-09 | page goes blank, the point is never rendered |
+| BUG-16 | High | `test_update_with_invalid_value_returns_400` ×7 (empty first/last name and national ID, duplicate ID, future DOB, riskLevel "Extreme", status "Sleeping") | API | TC-49 | API-03, FR-03, FR-04 | `assert 200 == 400` |
 
-**Coverage:** 14 of the 15 reported bugs are automated, both Critical bugs included. BUG-01 and BUG-02 are tested
+**Coverage:** 15 of the 16 reported bugs are automated, both Critical bugs included. BUG-01 and BUG-02 are tested
 in **both** layers, which shows the API is the source: the UI displays exactly what the API returns.
 
 **Not automated (manual only):** BUG-14 (UI add-location form accepts invalid values). The same

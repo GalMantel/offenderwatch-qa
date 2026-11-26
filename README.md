@@ -3,15 +3,15 @@
 QA of the OffenderWatch monitoring console (`/AQApplication/Gal`) against its PRD
 (FR-01..FR-11, API-01..API-05), plus a test-management platform for the automation (Part 5).
 
-> **Verdict: NO-GO.** 15 defects are open, including 2 Critical and 9 High. Every one of the 16
+> **Verdict: NO-GO.** 16 defects are open, including 2 Critical and 10 High. Every one of the 16
 > requirements has at least one failing test case.
 
 ## Deliverables
 
 | # | Deliverable | Where |
 |---|---|---|
-| 1 | Test case suite with traceability (47 cases) | [automation/docs/test_cases.csv](automation/docs/test_cases.csv), which opens in Excel |
-| 2 | Bug reports (15 defects) | [Bugs.md](Bugs.md), with screenshots in [docs/evidence/](docs/evidence/) |
+| 1 | Test case suite with traceability (52 cases) | [automation/docs/test_cases.csv](automation/docs/test_cases.csv), which opens in Excel |
+| 2 | Bug reports (16 defects) | [Bugs.md](Bugs.md), with screenshots in [docs/evidence/](docs/evidence/) |
 | 3 | Automation project (pytest + requests + Playwright) | [automation/](automation/), see [automation/README.md](automation/README.md) |
 | 4 | QA dashboard | [automation/reports/dashboard.html](automation/reports/dashboard.html), generated from the files above and the latest run |
 | 5 | Test-management platform (ASP.NET Core + React + SQLite) | [platform/](platform/), see [platform/README.md](platform/README.md) |
@@ -21,10 +21,10 @@ QA of the OffenderWatch monitoring console (`/AQApplication/Gal`) against its PR
 
 | Area | Result |
 |---|---|
-| Test cases | 47 executed: 19 passed, 28 failed (each failure is linked to a bug), 0 blocked |
+| Test cases | 52 executed: 23 passed, 29 failed (each failure is linked to a bug), 0 blocked |
 | Requirement coverage | 16 of 16 requirements covered; all 16 have a failing case |
-| Defects | 15 open: 2 Critical, 9 High, 4 Medium |
-| Automation | 22 of 47 test cases automated (34 checks). Latest run: **7 passed, 27 known-bug failures, 0 unexpected** |
+| Defects | 16 open: 2 Critical, 10 High, 4 Medium |
+| Automation | 29 of 52 test cases automated (51 checks). Latest run: **16 passed, 35 known-bug failures, 0 unexpected** |
 | Platform | 17 recorded runs on 2 environments, with a regression, a recovery, a stopped run and a flaky test. Bonuses B-01, B-02 and B-06 |
 
 **Critical defects:**
