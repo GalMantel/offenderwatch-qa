@@ -79,7 +79,7 @@ def test_duplicate_national_id_returns_400(api, new_offender, cleanup):
 
 @pytest.mark.xfail(reason="BUG-06: future date of birth accepted")
 def test_future_date_of_birth_returns_400(api, cleanup):
-    """TC-?? | FR-03, API-03"""
+    """TC-21 | FR-03, API-03"""
     next_year = (date.today() + timedelta(days=365)).isoformat()  # always in the future, whenever the test runs
     response = api.create_offender(valid_offender(dateOfBirth=next_year))
     remember(response, cleanup)
@@ -89,10 +89,10 @@ def test_future_date_of_birth_returns_400(api, cleanup):
 @pytest.mark.xfail(reason="BUG-07: invalid riskLevel/status values accepted")
 @pytest.mark.parametrize("field, value", [
     ("riskLevel", "Extreme"),   # allowed: Low / Medium / High
-    ("status", "Unknown"),      # allowed: Active / Inactive
+    ("status", "Sleeping"),     # allowed: Active / Inactive
 ])
 def test_invalid_enum_value_returns_400(api, cleanup, field, value):
-    """TC-?? | FR-03, API-03"""
+    """TC-22 | FR-03, API-03"""
     response = api.create_offender(valid_offender(**{field: value}))
     remember(response, cleanup)
     assert response.status_code == 400

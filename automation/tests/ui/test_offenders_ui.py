@@ -39,7 +39,7 @@ def test_search_exact_case_finds_offender(ui):
 
 
 def test_latest_reading_shows_valid_point(ui, api, ui_offender):
-    """TC-33 | FR-09  (positive control for the BUG-15 test: same steps, valid signal)"""
+    """TC-44 control | FR-09  (positive control for the BUG-15 test: same steps, valid signal)"""
     api.add_location(ui_offender["id"], valid_location(signal=3, batteryPct=77))
     ui.search(ui_offender["lastName"])
     ui.select_offender(ui_offender["lastName"], ui_offender["firstName"])

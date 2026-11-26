@@ -123,8 +123,8 @@ Each row is one `xfail` test. Test case IDs refer to the test case suite (Part 1
 | BUG-03 | High | `test_date_of_birth_displayed_as_stored` | UI | TC-10 | FR-06 | row does not contain `15/03/1990` |
 | BUG-04 | High | `test_missing_last_name_returns_400` | API | TC-19 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-05 | High | `test_duplicate_national_id_returns_400` | API | TC-20 | FR-03, API-03 | `assert 201 == 400` |
-| BUG-06 | Medium | `test_future_date_of_birth_returns_400` | API | TC-?? | FR-03, API-03 | `assert 201 == 400` |
-| BUG-07 | Medium | `test_invalid_enum_value_returns_400` ×2 (riskLevel "Extreme", status "Unknown") | API | TC-?? | FR-03, API-03 | `assert 201 == 400` |
+| BUG-06 | Medium | `test_future_date_of_birth_returns_400` | API | TC-21 | FR-03, API-03 | `assert 201 == 400` |
+| BUG-07 | Medium | `test_invalid_enum_value_returns_400` ×2 (riskLevel "Extreme", status "Sleeping") | API | TC-22 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-08 | Medium | `test_unknown_offender_returns_404` | API | TC-23 | API-02 | `assert 200 == 404` |
 | BUG-09 | Critical | `test_edit_keeps_unchanged_risk_level` | UI | TC-28 | FR-04 | `assert 'Low' == 'High'` |
 | BUG-10 | High | `test_delete_offender_removes_trail` | API | TC-30 | FR-05, API-05 | trail points still returned after delete |
