@@ -205,10 +205,11 @@ def test_delete_unknown_offender_returns_404(api):
     assert api.delete_offender(999999).status_code == 404
 
 
-@pytest.mark.parametrize("page, page_size", [(0, 5), (-1, 5), (1, 0), (1, -5)])
-def test_out_of_range_paging_params_give_consistent_metadata(api, page, page_size):
+# Not named "page": that is Playwright's browser fixture, and the plugin would tag this API test with a browser.
+@pytest.mark.parametrize("page_number, page_size", [(0, 5), (-1, 5), (1, 0), (1, -5)])
+def test_out_of_range_paging_params_give_consistent_metadata(api, page_number, page_size):
     """TC-52 | API-01"""
-    response = api.list_offenders(page=page, page_size=page_size)
+    response = api.list_offenders(page=page_number, page_size=page_size)
     assert response.status_code in (200, 400)  # rejecting is fine; crashing is not
     if response.status_code == 200:
         body = response.json()
