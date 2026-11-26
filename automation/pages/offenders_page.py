@@ -40,6 +40,11 @@ class OffendersPage:
     def battery_reading(self, battery_pct):
         return self.page.get_by_text(f"{battery_pct}% battery", exact=True)
 
+    def trail_row(self, battery_pct):
+        """The point's own row in the trail table (its BATTERY cell shows e.g. '77%')."""
+        return self.page.get_by_role("row").filter(
+            has=self.page.get_by_role("cell", name=f"{battery_pct}%", exact=True))
+
     def edit_offender(self, last, first, **new_values):
         self.offender_row(last, first).get_by_role("button", name=re.compile("Edit", re.I)).click()
         if "first_name" in new_values:

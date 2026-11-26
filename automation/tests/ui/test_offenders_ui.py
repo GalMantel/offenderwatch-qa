@@ -43,7 +43,8 @@ def test_latest_reading_shows_valid_point(ui, api, ui_offender):
     api.add_location(ui_offender["id"], valid_location(signal=3, batteryPct=77))
     ui.search(ui_offender["lastName"])
     ui.select_offender(ui_offender["lastName"], ui_offender["firstName"])
-    expect(ui.battery_reading(77)).to_be_visible(timeout=5000)
+    expect(ui.trail_row(77)).to_be_visible(timeout=5000)  # same locator the BUG-15 test relies on
+    expect(ui.battery_reading(77)).to_be_visible()
 
 
 # ---------- Known bugs (xfail) ----------
@@ -107,7 +108,9 @@ def test_offender_page_survives_bad_signal(ui, api, ui_offender):
     ui.page.on("pageerror", lambda e: errors.append(str(e)))  # catch the JS crash itself
     ui.search(ui_offender["lastName"])
     ui.select_offender(ui_offender["lastName"], ui_offender["firstName"])
-    # The "Latest reading" heading renders BEFORE the trail arrives, so it proves nothing.
-    # Wait for the point's own data: it only appears if the page rendered the point without crashing.
-    expect(ui.battery_reading(77)).to_be_visible(timeout=5000)
+    # The "Latest reading" panel can flash with the point's battery ~0.4 s BEFORE the crash, so
+    # it proves nothing (checking it made this test pass by timing). The crash happens while the
+    # trail table renders the point: its row appears only if the page survived the bad signal.
+    expect(ui.trail_row(77)).to_be_visible(timeout=5000)
+    expect(ui.battery_reading(77)).to_be_visible()
     assert errors == [], f"JavaScript errors on page: {errors}"

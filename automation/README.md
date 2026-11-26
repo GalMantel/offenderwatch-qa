@@ -91,6 +91,14 @@ This caught real problems while the suite was being built. Three tests passed al
 
 All three were strengthened.
 
+Later, the test-management platform (Part 5) recorded a run in which the BUG-15 crash test
+**passed** (strict XPASS) although the bug was still open. Repeating the steps and sampling the
+page every 50 ms showed the cause: the "Latest reading" panel can show the point's battery for a
+moment, and the page crashes about 0.4 s later, while the trail table renders the point. On a
+fast run the test checked the panel before the crash. The test now waits for the point's **row in
+the trail table**, which never renders on a crashing page, so the result no longer depends on
+timing. Its positive control uses the same locator and passes, which proves the locator works.
+
 ### Proving each XFAIL fails for the right reason
 
 A test marked `xfail` also "passes" if it fails because of a wrong selector or a timeout. To check
