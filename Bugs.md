@@ -300,7 +300,11 @@ Server-side required-field validation exists, but only for firstName. lastName a
 
 **Actual:**
 - Points are ordered by id, not by time. The API order is 11:29, 07:10, 10:21, 06:44… (UTC). The UI table shows exactly the same mixed order (14:29, 10:10, 13:21… local).
-- The map line connects points in the same unsorted order, producing a zigzag "star" pattern that crosses itself many times instead of following a path (screenshot attached).
+- The map line connects points in the same unsorted order, producing a zigzag "star" pattern that crosses itself many times instead of following a path.
+
+![David Cohen's trail: unsorted table and zigzag map line](docs/evidence/BUG-11-map-zigzag.png)
+
+*Screenshot: [docs/evidence/BUG-11-map-zigzag.png](docs/evidence/BUG-11-map-zigzag.png), captured 2026-11-26. Table rows go 14:29, 10:10, 13:21, 09:44… and the map line crosses itself.*
 
 **Layer evidence:** The API response is already unsorted, so the API is violating API-04. The UI just displays the API's order and doesn't sort either. The real chronological order is confirmed by the battery, which drops steadily from 87% (06:00) to 68% (11:29).
 
@@ -327,6 +331,8 @@ Server-side required-field validation exists, but only for firstName. lastName a
 **Actual:** The panel shows 38.4 km/h, 87%, signal 4, which is the oldest point (id 7, 06:00 UTC). Last seen correctly shows 14:29. The panel contradicts itself.
 
 **Layer evidence:** The API returns all points with correct values. The UI picks the right point for "Last seen" but the wrong one (the oldest) for speed, battery and signal. So the selection logic in the UI is wrong.
+
+Visible in the BUG-11 screenshot ([docs/evidence/BUG-11-map-zigzag.png](docs/evidence/BUG-11-map-zigzag.png)): the panel shows 38.4 km/h, 87%, 4/5 next to "Last seen: 14:29", while the 14:29 row in the trail table shows 23 km/h, 68%, 1/5.
 
 **Impact:** Operators see outdated battery and signal values. A device that's running low looks healthy.
 

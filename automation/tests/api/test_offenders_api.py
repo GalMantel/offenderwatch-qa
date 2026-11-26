@@ -92,6 +92,14 @@ def test_missing_last_name_returns_400(api, cleanup):
     assert response.status_code == 400
 
 
+@pytest.mark.xfail(reason="BUG-04: required national ID not enforced", raises=AssertionError)
+def test_missing_national_id_returns_400(api, cleanup):
+    """TC-19 | FR-03, API-03"""
+    response = api.create_offender(valid_offender(nationalId=""))
+    remember(response, cleanup)
+    assert response.status_code == 400
+
+
 @pytest.mark.xfail(reason="BUG-05: duplicate national ID accepted", raises=AssertionError)
 def test_duplicate_national_id_returns_400(api, new_offender, cleanup):
     """TC-20 | FR-03, API-03"""
@@ -154,9 +162,19 @@ def test_delete_offender_removes_trail(api, new_offender):
 
 @pytest.mark.xfail(reason="BUG-13: location values are not validated", raises=AssertionError)
 @pytest.mark.parametrize("field, value", [
+    # TC-38: coordinates just outside the valid range (|lat| <= 90, |lon| <= 180)
     ("lat", 91),
+    ("lat", 90.0001),
+    ("lat", -91),
+    ("lon", 180.5),
+    ("lon", -181),
+    # TC-39: speed >= 0
     ("speedKmh", -1),
+    # TC-40: battery 0..100
+    ("batteryPct", -1),
     ("batteryPct", 101),
+    # TC-41: signal 1..5
+    ("signal", 0),
     ("signal", 6),
 ])
 def test_invalid_location_returns_400(api, new_offender, field, value):

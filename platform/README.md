@@ -411,6 +411,14 @@ call the *Start run* button makes):
 | #7–#16 | Gal instance | Completed, UI tests only | **B-01 demonstration** (section 12): the UI test file temporarily replaced by its **pre-fix version from git** (`7955906^`), when the BUG-15 test still had its timing race. All 10 runs report the same code version `eeb8ca0+dirty.f9ab133a`. The BUG-15 test passed unexpectedly in runs #12 and #15 and failed as expected in the others, so it is flagged **flaky**. The current file was restored afterwards. |
 | #17 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | Final complete run on the committed code (`eeb8ca0`, clean), so Gal's verdict rests on complete, current evidence. |
 
+**The suite has grown since these recordings.** They ran the 26 scenarios of commit `eeb8ca0`.
+A later review added 8 scenarios, so a run started today shows **34 scenarios: 7 passed, 27
+known bugs, 0 failed**. The added scenarios are TC-45 (stats counts match the data), a
+national-ID case for TC-19, and 6 more invalid location values for TC-38..41. Every existing
+test kept its name, so its history continues across old and new runs. New scenarios start
+their history at the first run that includes them, and the totals of old runs are not
+recalculated. That follows the append-only rule (TM-05).
+
 After the runs, **Clean test data** was used on both environments. Every offender was already
 gone, because the suite's fixtures delete their own data. The location points are reported as
 *cannot be deleted* because of BUG-10, and that was confirmed against each offender's trail.

@@ -76,7 +76,7 @@ failure caused by a documented bug is reported separately from a new problem.
 | **FAILED** | A failure **nobody expected**: a regression, a new defect, or a broken test. | Investigate. This is the result that matters. |
 | **XPASS(strict)** → shown as FAILED | A known-bug test **passed**. Either the bug was fixed, or the test no longer reproduces it. | Retest the bug. If it is fixed, close the bug and remove the `xfail` mark. |
 
-**Healthy baseline today:** `7 passed, 20 xfailed`, with no FAILED.
+**Healthy baseline today:** `7 passed, 27 xfailed`, with no FAILED.
 
 ### Why every `xfail` has `raises=AssertionError`
 
@@ -143,7 +143,7 @@ Each row is one `xfail` test. Test case IDs refer to the test case suite (Part 1
 | BUG-02 | Medium | `test_search_is_case_insensitive` | API | TC-04 | FR-02, API-01 | lowercase search finds nothing |
 | BUG-02 | Medium | `test_search_lowercase_finds_offender` | UI | TC-04 | FR-02 | offender not shown |
 | BUG-03 | High | `test_date_of_birth_displayed_as_stored` | UI | TC-10 | FR-06 | row does not contain `15/03/1990` |
-| BUG-04 | High | `test_missing_last_name_returns_400` | API | TC-19 | FR-03, API-03 | `assert 201 == 400` |
+| BUG-04 | High | `test_missing_last_name_returns_400`, `test_missing_national_id_returns_400` | API | TC-19 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-05 | High | `test_duplicate_national_id_returns_400` | API | TC-20 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-06 | Medium | `test_future_date_of_birth_returns_400` | API | TC-21 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-07 | Medium | `test_invalid_enum_value_returns_400` ×2 (riskLevel "Extreme", status "Sleeping") | API | TC-22 | FR-03, API-03 | `assert 201 == 400` |
@@ -152,7 +152,7 @@ Each row is one `xfail` test. Test case IDs refer to the test case suite (Part 1
 | BUG-10 | High | `test_delete_offender_removes_trail` | API | TC-30 | FR-05, API-05 | `assert 498 == (498 - 1)`: stored point total unchanged after delete |
 | BUG-11 | High | `test_trail_is_chronological` | API | TC-32 | API-04, FR-07 | timestamps not in ascending order |
 | BUG-12 | High | `test_latest_reading_shows_newest_point` | UI | TC-34 | FR-09 | newest point's battery not shown |
-| BUG-13 | High | `test_invalid_location_returns_400` ×4 (lat 91, speed −1, battery 101, signal 6) | API | TC-38..41 | FR-10, API-03 | `assert 201 == 400` |
+| BUG-13 | High | `test_invalid_location_returns_400` ×10 (lat 91 / 90.0001 / −91, lon 180.5 / −181, speed −1, battery −1 / 101, signal 0 / 6) | API | TC-38..41 | FR-10, API-03 | `assert 201 == 400` |
 | BUG-15 | Critical | `test_offender_page_survives_bad_signal` | UI | TC-44 | FR-07, FR-09 | page goes blank, the point is never rendered |
 
 **Coverage:** 14 of the 15 reported bugs are automated, both Critical bugs included. BUG-01 and BUG-02 are tested
