@@ -166,7 +166,32 @@ test or mistake in a fixture can remove them.
 - **Internet access is required.** The map tiles load from OpenStreetMap. The tests do not depend
   on the tiles, but the page loads them.
 
-## 6. Project structure
+## 6. QA Dashboard (Part 4)
+
+`reports/dashboard.html` is generated from real data, never typed by hand:
+
+| Section | Source |
+|---|---|
+| Test execution, requirement coverage | `docs/test_cases.csv` (export of the test-case sheet) |
+| Defects by severity / status | `docs/bugs.csv` |
+| Automation results | `reports/junit.xml` (written by every pytest run) |
+| Automated vs manual | `TC-xx` ids in each test's docstring |
+
+Run tests + rebuild + open the dashboard in one step:
+
+```powershell
+.\run_all.ps1 -BaseUrl https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal
+```
+
+The script returns pytest's exit code, so a CI system still sees whether the run had unexpected
+failures.
+
+When a bug's status changes (Open → Fixed → Retest → Closed), edit `docs/bugs.csv` and re-run.
+
+**Verdict rule:** NO-GO if any Critical/High defect is not Closed, any requirement has a failing
+test case, or the automation run has unexpected failures/XPASS. Otherwise GO.
+
+## 7. Project structure
 
 ```
 automation/
@@ -176,6 +201,9 @@ automation/
 │   ├── conftest.py          # fixtures: api, cleanup, new_offender
 │   ├── api/                 # API tests (marker: api)
 │   └── ui/                  # UI tests (marker: ui)
+├── docs/                    # test_cases.csv, bugs.csv: dashboard inputs
+├── generate_dashboard.py    # builds reports/dashboard.html from docs/ and reports/junit.xml
+├── run_all.ps1              # tests + dashboard in one command
 ├── pytest.ini               # strict xfail, markers, HTML report
 └── requirements.txt         # pinned versions
 ```

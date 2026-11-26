@@ -1,0 +1,16 @@
+ID,Title,Severity,Priority,Requirement,Layer,Status
+BUG-01,totalPages rounded down; last offenders unreachable,High,High,"FR-01, API-01",API,Open
+BUG-02,Search is case-sensitive,Medium,High,"FR-02, API-01",API,Open
+BUG-03,UI displays dates one month earlier than stored,High,High,FR-06,UI,Open
+BUG-04,Required last name / national ID not enforced,High,High,"FR-03, API-03",API,Open
+BUG-05,Duplicate national ID accepted,High,High,"FR-03, API-03",API,Open
+BUG-06,Future date of birth accepted,Medium,Medium,"FR-03, API-03",API,Open
+BUG-07,Invalid risk level / status values accepted,Medium,Medium,"FR-03, API-03",API,Open
+BUG-08,Unknown offender returns 200 instead of 404,Medium,Medium,API-02,API,Open
+BUG-09,Any edit silently resets risk level to Low,Critical,High,"FR-04, API-03",UI + API,Open
+BUG-10,Delete does not remove trail points (orphan data),High,High,"FR-05, FR-11, API-05",API / Data,Open
+BUG-11,Trail not in chronological order (API table map),High,High,"API-04, FR-07",API,Open
+BUG-12,Latest reading shows the oldest point,High,High,FR-09,UI,Open
+BUG-13,API accepts invalid location values,High,High,"FR-10, API-03",API,Open
+BUG-14,UI add-location form accepts invalid values,High,High,FR-10,UI,Open
+BUG-15,Offender page crashes when signal > 5,Critical,High,"FR-07, FR-08, FR-09",UI,Open
