@@ -73,7 +73,7 @@ export function Dashboard() {
                     <div className="sub">since {fmtShort(f.failingSince)} (<Link to={`/runs/${f.failingSinceRunId}`}>run #{f.failingSinceRunId}</Link>), {plural(f.failingForRuns, 'run')}</div>
                   </td>
                   <td>{f.lastPassedRunId ? <>{fmtShort(f.lastPassedAt)} <div className="sub"><Link to={`/runs/${f.lastPassedRunId}`}>run #{f.lastPassedRunId}</Link></div></> : <span className="muted">never</span>}</td>
-                  <td className="message"><Link to={`/runs/${f.latestRunId}?result=${f.latestResultId}`}>{f.failureMessage ?? 'Open the result'}</Link></td>
+                  <td className="message"><Link to={`/runs/${f.latestRunId}?result=${f.latestResultId}`}>{f.failureMessage?.split('\n')[0] ?? 'Open the result'}</Link></td>
                 </tr>
               ))}
             </tbody>

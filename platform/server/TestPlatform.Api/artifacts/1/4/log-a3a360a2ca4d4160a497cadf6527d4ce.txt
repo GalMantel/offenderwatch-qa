@@ -1,0 +1,26 @@
+=== tests/api/test_offenders_api.py::test_total_pages_is_ceiling_of_total
+started 2026-11-26T10:15:45.241+00:00
+--- setup ---
+setup: passed in 0.002 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders?page=1&pageSize=5 -> 200 (112.2 ms)
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders?page=1&pageSize=24 -> 200 (64.9 ms)
+call: xfailed (known bug: BUG-01: totalPages is rounded down instead of up) in 0.185 s
+[failure]
+api = <api.client.OffenderApi object at 0x000001D9A0C04440>
+
+    @pytest.mark.xfail(reason="BUG-01: totalPages is rounded down instead of up")
+    def test_total_pages_is_ceiling_of_total(api):
+        """TC-01 | FR-01, API-01"""
+        total = api.list_offenders().json()["total"]
+        page_size = total - 1  # guarantees total is NOT a multiple of page size
+        body = api.list_offenders(page_size=page_size).json()
+>       assert body["totalPages"] == math.ceil(total / page_size)
+E       assert 1 == 2
+E        +  where 2 = <built-in function ceil>((25 / 24))
+E        +    where <built-in function ceil> = math.ceil
+
+tests\api\test_offenders_api.py:54: AssertionError
+--- teardown ---
+teardown: passed in 0.001 s
+finished 2026-11-26T10:15:46.253+00:00: ExpectedFail (BUG-01)

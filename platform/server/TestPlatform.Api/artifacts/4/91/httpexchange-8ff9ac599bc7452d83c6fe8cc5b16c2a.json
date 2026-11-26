@@ -1,0 +1,94 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:18:53.270+00:00",
+    "elapsedMs": 64.5,
+    "request": {
+      "method": "GET",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1600/trail",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": "[{\"id\":1199,\"offenderId\":1600,\"timestamp\":\"2026-11-26T10:18:53.011387+00:00\",\"lat\":32.08,\"lon\":34.78,\"speedKmh\":10,\"batteryPct\":50,\"signal\":3}]"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T10:18:53.001+00:00",
+      "elapsedMs": 143.8,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"244413558\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":1600,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"244413558\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:18:52.9201812Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:53.112+00:00",
+      "elapsedMs": 100.3,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1600/locations",
+        "body": "{\"timestamp\": \"2026-11-26T10:18:53.011387+00:00\", \"lat\": 32.08, \"lon\": 34.78, \"speedKmh\": 10, \"batteryPct\": 50, \"signal\": 3}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:53.204+00:00",
+      "elapsedMs": 82.6,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1600",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:53.270+00:00",
+      "elapsedMs": 64.5,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1600/trail",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "[{\"id\":1199,\"offenderId\":1600,\"timestamp\":\"2026-11-26T10:18:53.011387+00:00\",\"lat\":32.08,\"lon\":34.78,\"speedKmh\":10,\"batteryPct\":50,\"signal\":3}]"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:18:53.346+00:00",
+      "elapsedMs": 63.9,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1600",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"error\":\"Offender not found.\"}"
+      }
+    }
+  ]
+}

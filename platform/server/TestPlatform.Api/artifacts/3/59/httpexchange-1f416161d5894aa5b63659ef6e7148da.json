@@ -1,0 +1,79 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:17:58.314+00:00",
+    "elapsedMs": 123.7,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+      "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"519133980\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":685,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"519133980\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:17:58.2467206Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T10:17:58.180+00:00",
+      "elapsedMs": 97.8,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"519133980\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":684,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"519133980\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:17:58.1464517Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:17:58.314+00:00",
+      "elapsedMs": 123.7,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"519133980\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":685,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"519133980\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:17:58.2467206Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:17:58.439+00:00",
+      "elapsedMs": 98.8,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/684",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:17:58.529+00:00",
+      "elapsedMs": 88.0,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/685",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

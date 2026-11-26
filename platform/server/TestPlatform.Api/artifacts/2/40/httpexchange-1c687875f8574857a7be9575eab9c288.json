@@ -1,0 +1,64 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:16:57.039+00:00",
+    "elapsedMs": 92.7,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/670/locations",
+      "body": "{\"timestamp\": \"2026-11-26T10:16:56.945265+00:00\", \"lat\": 91, \"lon\": 34.78, \"speedKmh\": 10, \"batteryPct\": 50, \"signal\": 3}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"ok\":true}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T10:16:56.935+00:00",
+      "elapsedMs": 111.0,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"134102752\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":670,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"134102752\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:16:56.8877586Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:16:57.039+00:00",
+      "elapsedMs": 92.7,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/670/locations",
+        "body": "{\"timestamp\": \"2026-11-26T10:16:56.945265+00:00\", \"lat\": 91, \"lon\": 34.78, \"speedKmh\": 10, \"batteryPct\": 50, \"signal\": 3}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:16:57.181+00:00",
+      "elapsedMs": 123.1,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/670",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

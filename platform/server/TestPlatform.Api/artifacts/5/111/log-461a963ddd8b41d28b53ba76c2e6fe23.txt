@@ -1,0 +1,28 @@
+=== tests/api/test_offenders_api.py::test_duplicate_national_id_returns_400
+started 2026-11-26T10:20:01.601+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (195.3 ms)
+setup: passed in 0.236 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (174.0 ms)
+call: xfailed (known bug: BUG-05: duplicate national ID accepted) in 0.185 s
+[failure]
+api = <api.client.OffenderApi object at 0x000001F374EC4440>
+new_offender = {'id': 704, 'firstName': 'QA', 'lastName': 'Auto', 'nationalId': '143788821', ...}
+cleanup = [704, 705]
+
+    @pytest.mark.xfail(reason="BUG-05: duplicate national ID accepted")
+    def test_duplicate_national_id_returns_400(api, new_offender, cleanup):
+        """TC-20 | FR-03, API-03"""
+        response = api.create_offender(valid_offender(nationalId=new_offender["nationalId"]))
+        remember(response, cleanup)
+>       assert response.status_code == 400
+E       assert 201 == 400
+E        +  where 201 = <Response [201]>.status_code
+
+tests\api\test_offenders_api.py:77: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/704 -> 204 (172.1 ms)
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/705 -> 204 (91.0 ms)
+teardown: passed in 0.267 s
+finished 2026-11-26T10:20:02.311+00:00: ExpectedFail (BUG-05)

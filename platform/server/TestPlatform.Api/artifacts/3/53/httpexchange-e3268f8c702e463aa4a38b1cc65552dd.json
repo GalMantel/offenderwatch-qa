@@ -1,0 +1,49 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:17:55.235+00:00",
+    "elapsedMs": 1302.6,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+      "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"271665134\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":680,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"271665134\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:17:55.1941619Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:17:55.235+00:00",
+      "elapsedMs": 1302.6,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"271665134\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":680,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"271665134\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:17:55.1941619Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:17:55.417+00:00",
+      "elapsedMs": 96.5,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/680",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

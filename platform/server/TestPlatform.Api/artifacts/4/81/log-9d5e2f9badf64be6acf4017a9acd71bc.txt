@@ -1,0 +1,13 @@
+=== tests/api/test_offenders_api.py::test_stats_offender_count_updates_after_create
+started 2026-11-26T10:18:49.238+00:00
+--- setup ---
+setup: passed in 0.001 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/stats -> 200 (161.5 ms)
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders -> 201 (105.9 ms)
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/stats -> 200 (82.4 ms)
+call: passed in 0.369 s
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1593 -> 204 (203.2 ms)
+teardown: passed in 0.205 s
+finished 2026-11-26T10:18:49.823+00:00: Passed

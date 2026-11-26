@@ -6,8 +6,21 @@ and keeps the full history of every test.
 - **Back end:** ASP.NET Core Web API (.NET 10 LTS, C#), Swagger, EF Core + SQLite
 - **Front end:** React 19 + TypeScript + Vite, React Router, the official SignalR client. Charts are hand-written SVG; no UI library.
 - **Real-time:** SignalR
+- **Integration:** push. A pytest plugin in the Part 3 suite reports each event as it happens (section 4).
 
-> Work in progress: the recorded deliverable runs and bonus work follow.
+![Dashboard with the recorded runs](docs/screenshots/dashboard.png)
+
+| Req | Where it is met | Section |
+|---|---|---|
+| TM-01 Environments | *Environments* page, `/api/environments`; a run stores the URL it tested | 3, 6 |
+| TM-02 Run execution & management | *Runs* page (start), *Run* page (watch, **Stop**, per-scenario results) | 6 |
+| TM-03 Real-time progress | SignalR hub `/hubs/runs`, fed by the plugin while pytest executes | 4, 6 |
+| TM-04 Test history | *Tests* and *Test history* pages: regression, recovery, failing since | 7 |
+| TM-05 Persistence | SQLite + EF Core migrations (`schema.sql` too); append-only guard | 2 |
+| TM-06 Test data lifecycle | Registered on creation; *Clean test data* with two seed guards | 9 |
+| TM-07 Summary dashboard | Landing page: latest run per environment, trend, failing now, GO / NO-GO | 8 |
+| TM-08 Evidence | Logs, screenshots and request/response per scenario, on disk + SHA-256 | 4, 5 |
+| §5.4 Recorded runs | `database/platform.db` + `artifacts/`: 6 runs, 2 environments, a regression and a recovery | 10 |
 
 ## 1. Run the API
 
@@ -211,6 +224,10 @@ Immutability:
   closed.
 - The file name and extension come from the content type and a generated id, never from the
   uploaded file name. Allowed types: PNG, JPEG, plain text and JSON, up to 20 MB each.
+- The committed `artifacts/` folder is marked `binary` in `.gitattributes`. Otherwise git on
+  Windows would rewrite the line endings of every log and JSON file on checkout, and the
+  integrity check would rightly flag them as changed. Before committing, each of the 321
+  committed files was checked against its recorded SHA-256.
 
 ## 6. Starting, stopping and watching runs (TM-02, TM-03)
 
@@ -374,3 +391,54 @@ Verified against the Gal instance:
 - seeded offender 3 and seeded offender 1's trail were unchanged;
 - every BUG-10 point reported as "still stored" is really in its offender's trail;
 - cleaning during an open run was refused.
+
+## 10. The recorded runs (deliverable §5.4)
+
+The committed database `server/TestPlatform.Api/database/platform.db`, with its evidence folder
+`server/TestPlatform.Api/artifacts/`, holds **6 real runs of the Part 3 suite on 2
+environments**. Every run was started through the platform (`POST /api/runs/launch`, the same
+call the *Start run* button makes):
+
+| Run | Environment | Result | How it was produced |
+|---|---|---|---|
+| #1 | Gal instance (`/AQApplication/Gal`) | Completed: 6 passed, 0 failed, 20 known bugs | Baseline. |
+| #2 | Gal instance | Completed: 5 passed, **1 failed**, 20 known bugs | **Deliberate test change** for this run only: in `test_search_exact_case_finds_offender` the expected name was changed from `"Amar", "Noa"` to `"Amar", "Noam"`, simulating a stale expectation. Result: a real *Failed* scenario with a failure screenshot and log, and a **regression**. |
+| #3 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | The test restored to its committed version (verified with `git diff`). Result: a **recovery**. |
+| #4 | Shared base (`/AQApplication`) | Completed: 5 passed, **1 failed**, 20 known bugs | The unmodified suite on the second environment. **An unplanned, genuine finding:** the same test fails there because the shared seed data was changed by other users. Seeded offender 10 (Noa Amar) is gone, offender 5 is missing, offender 2 was renamed "string string", and offender 6 is now "Dana3". |
+| #5 | Gal instance | **Stopped** after 13 of 26 scenarios: 13 not run | *Stop* pressed mid-run. It shows the Stopped state, `NotRun` results, and that a stopped run never causes a transition. |
+| #6 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | A final complete run, so Gal's verdict rests on complete evidence. |
+
+After the runs, **Clean test data** was used on both environments. Every offender was already
+gone, because the suite's fixtures delete their own data. The location points are reported as
+*cannot be deleted* because of BUG-10, and that was confirmed against each offender's trail.
+
+**Where to see the required items:**
+- **Status transitions:** *Tests → test_search_exact_case_finds_offender*. On *Gal instance*:
+  Passed (#1) → **▼ Regression** Failed (#2) → **▲ Recovery** Passed (#3) → Not run (#5,
+  ignored) → Passed (#6). On *Shared base*: **Failing since run #4**, kept separate from Gal.
+
+  ![Test history](docs/screenshots/test-history.png)
+
+- **A failed scenario's screenshot and log from a past run:** *Runs → #2* (or #4), *Needs
+  attention*, then open the scenario. The screenshot at the failure, the execution log and the
+  stack trace open in the app, each marked "unchanged since stored".
+
+  ![Failed scenario with its evidence](docs/screenshots/run-failed-scenario.png)
+
+- **The two environments compared:** the dashboard shows one verdict per environment, and
+  *Failing now* lists the test only on the shared base.
+
+## 11. Interview walkthrough (§5.7)
+
+1. Start the API and the web app (section 1). Open <http://localhost:5173>.
+2. **Start a run live:** *Runs → Start run* on *Gal instance*. The page switches to the run:
+   scenarios move Queued → Running → result, and the console streams.
+3. **Stop it:** *Stop run* halfway. The run ends *Stopped* ("Stopped by user"), and unfinished
+   scenarios become *Not run*.
+4. **Clean the test data:** *Test data → Clean test data*. The report shows what was deleted,
+   already gone, or kept (BUG-10, seeded data).
+5. **A failure from a past run:** *Runs → #2 → Needs attention →
+   test_search_exact_case_finds_offender*, with its screenshot, log and stack trace.
+6. **One test's history:** *History of this test →*, which shows when it changed state and why
+   (run #2 regression: the deliberate change; run #3 recovery: restored; shared base: changed
+   seed data).

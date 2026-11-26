@@ -1,0 +1,64 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:21:49.351+00:00",
+    "elapsedMs": 70.3,
+    "request": {
+      "method": "GET",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/729",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":729,\"firstName\":\"Edited\",\"lastName\":\"Uilgqbue\",\"nationalId\":\"245582121\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:21:48.4779277Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T10:21:48.609+00:00",
+      "elapsedMs": 192.4,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Uilgqbue\", \"nationalId\": \"245582121\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"High\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":729,\"firstName\":\"QA\",\"lastName\":\"Uilgqbue\",\"nationalId\":\"245582121\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"High\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:21:48.4779277Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:21:49.351+00:00",
+      "elapsedMs": 70.3,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/729",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":729,\"firstName\":\"Edited\",\"lastName\":\"Uilgqbue\",\"nationalId\":\"245582121\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:21:48.4779277Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:21:49.607+00:00",
+      "elapsedMs": 103.7,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/729",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

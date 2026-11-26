@@ -1,0 +1,64 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:15:44.159+00:00",
+    "elapsedMs": 166.8,
+    "request": {
+      "method": "DELETE",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/641",
+      "body": null
+    },
+    "response": {
+      "status": 204,
+      "contentType": null,
+      "body": ""
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T10:15:43.968+00:00",
+      "elapsedMs": 107.2,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"370701431\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":641,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"370701431\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:15:43.9248331Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:15:44.159+00:00",
+      "elapsedMs": 166.8,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/641",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:15:44.274+00:00",
+      "elapsedMs": 110.7,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/641",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"error\":\"Offender not found.\"}"
+      }
+    }
+  ]
+}

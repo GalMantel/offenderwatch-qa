@@ -1,0 +1,24 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\qa-offenderwatch\automation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.13.5', 'Platform': 'Windows-11-10.0.26200-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0'}}
+rootdir: c:\qa-offenderwatch\automation
+configfile: pytest.ini
+testpaths: tests
+plugins: html-4.2.0, metadata-3.1.1, playwright-0.10.0
+collecting ... collected 26 items
+
+tests/api/test_offenders_api.py::test_create_valid_offender_returns_201 PASSED [  3%]
+tests/api/test_offenders_api.py::test_delete_offender_returns_204 PASSED [  7%]
+tests/api/test_offenders_api.py::test_stats_offender_count_updates_after_create PASSED [ 11%]
+tests/api/test_offenders_api.py::test_total_pages_is_ceiling_of_total XFAIL [ 15%]
+tests/api/test_offenders_api.py::test_search_is_case_insensitive XFAIL   [ 19%]
+tests/api/test_offenders_api.py::test_missing_last_name_returns_400 XFAIL [ 23%]
+tests/api/test_offenders_api.py::test_duplicate_national_id_returns_400 XFAIL [ 26%]
+tests/api/test_offenders_api.py::test_future_date_of_birth_returns_400 XFAIL [ 30%]
+tests/api/test_offenders_api.py::test_invalid_enum_value_returns_400[riskLevel-Extreme] XFAIL [ 34%]
+tests/api/test_offenders_api.py::test_invalid_enum_value_returns_400[status-Sleeping] XFAIL [ 38%]
+tests/api/test_offenders_api.py::test_unknown_offender_returns_404 XFAIL [ 42%]
+tests/api/test_offenders_api.py::test_trail_is_chronological XFAIL (...) [ 46%]
+tests/api/test_offenders_api.py::test_delete_offender_removes_trail XFAIL [ 50%]
+tests/api/test_offenders_api.py::test_invalid_location_returns_400[lat-91] XFAIL [ 53%]

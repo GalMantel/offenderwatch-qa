@@ -1,0 +1,49 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:21:09.390+00:00",
+    "elapsedMs": 143.0,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+      "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"299797097\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Extreme\", \"status\": \"Active\"}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":718,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"299797097\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Extreme\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:21:09.3089482Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:21:09.390+00:00",
+      "elapsedMs": 143.0,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"299797097\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Extreme\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":718,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"299797097\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Extreme\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:21:09.3089482Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:21:09.595+00:00",
+      "elapsedMs": 147.2,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/718",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

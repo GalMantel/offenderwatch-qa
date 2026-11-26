@@ -1,0 +1,79 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:18:49.616+00:00",
+    "elapsedMs": 82.4,
+    "request": {
+      "method": "GET",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/stats",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"totalOffenders\":37,\"activeOffenders\":17,\"totalLocationPoints\":1198}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:49.409+00:00",
+      "elapsedMs": 161.5,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/stats",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"totalOffenders\":36,\"activeOffenders\":16,\"totalLocationPoints\":1198}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:49.517+00:00",
+      "elapsedMs": 105.9,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"154852292\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":1593,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"154852292\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:18:49.4656232Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:49.616+00:00",
+      "elapsedMs": 82.4,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/stats",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"totalOffenders\":37,\"activeOffenders\":17,\"totalLocationPoints\":1198}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:18:49.821+00:00",
+      "elapsedMs": 203.2,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1593",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

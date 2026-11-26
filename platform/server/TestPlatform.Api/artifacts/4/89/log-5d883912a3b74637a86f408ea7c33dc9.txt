@@ -1,0 +1,23 @@
+=== tests/api/test_offenders_api.py::test_unknown_offender_returns_404
+started 2026-11-26T10:18:52.582+00:00
+--- setup ---
+setup: passed in 0.001 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/999999 -> 200 (95.5 ms)
+call: xfailed (known bug: BUG-08: unknown offender returns 200 instead of 404) in 0.098 s
+[failure]
+api = <api.client.OffenderApi object at 0x00000193C8764440>
+
+    @pytest.mark.xfail(reason="BUG-08: unknown offender returns 200 instead of 404")
+    def test_unknown_offender_returns_404(api):
+        """TC-23 | API-02"""
+>       assert api.get_offender(999999).status_code == 404
+E       assert 200 == 404
+E        +  where 200 = <Response [200]>.status_code
+E        +    where <Response [200]> = get_offender(999999)
+E        +      where get_offender = <api.client.OffenderApi object at 0x00000193C8764440>.get_offender
+
+tests\api\test_offenders_api.py:104: AssertionError
+--- teardown ---
+teardown: passed in 0.000 s
+finished 2026-11-26T10:18:52.697+00:00: ExpectedFail (BUG-08)

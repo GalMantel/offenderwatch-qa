@@ -1,0 +1,29 @@
+=== tests/api/test_offenders_api.py::test_invalid_enum_value_returns_400[status-Sleeping]
+started 2026-11-26T10:17:59.600+00:00
+--- setup ---
+setup: passed in 0.004 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (128.7 ms)
+call: xfailed (known bug: BUG-07: invalid riskLevel/status values accepted) in 0.142 s
+[failure]
+api = <api.client.OffenderApi object at 0x00000182FCAC4440>, cleanup = [688]
+field = 'status', value = 'Sleeping'
+
+    @pytest.mark.xfail(reason="BUG-07: invalid riskLevel/status values accepted")
+    @pytest.mark.parametrize("field, value", [
+        ("riskLevel", "Extreme"),   # allowed: Low / Medium / High
+        ("status", "Sleeping"),     # allowed: Active / Inactive
+    ])
+    def test_invalid_enum_value_returns_400(api, cleanup, field, value):
+        """TC-22 | FR-03, API-03"""
+        response = api.create_offender(valid_offender(**{field: value}))
+        remember(response, cleanup)
+>       assert response.status_code == 400
+E       assert 201 == 400
+E        +  where 201 = <Response [201]>.status_code
+
+tests\api\test_offenders_api.py:98: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/688 -> 204 (88.0 ms)
+teardown: passed in 0.090 s
+finished 2026-11-26T10:17:59.863+00:00: ExpectedFail (BUG-07)

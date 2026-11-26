@@ -1,0 +1,38 @@
+=== tests/api/test_offenders_api.py::test_delete_offender_removes_trail
+started 2026-11-26T10:21:10.805+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (90.5 ms)
+setup: passed in 0.115 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/720/locations -> 201 (102.7 ms)
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/720 -> 204 (106.9 ms)
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/720/trail -> 200 (136.2 ms)
+call: xfailed (known bug: BUG-10: deleting an offender leaves its trail points) in 0.409 s
+[failure]
+api = <api.client.OffenderApi object at 0x000002B5F3E84440>
+new_offender = {'id': 720, 'firstName': 'QA', 'lastName': 'Auto', 'nationalId': '170328290', ...}
+
+    @pytest.mark.xfail(reason="BUG-10: deleting an offender leaves its trail points")
+    def test_delete_offender_removes_trail(api, new_offender):
+        """TC-30 | FR-05, API-05"""
+        api.add_location(new_offender["id"], valid_location())
+        api.delete_offender(new_offender["id"])
+        response = api.get_trail(new_offender["id"])
+>       assert response.status_code == 404 or response.json() == []
+E       AssertionError: assert (200 == 404 or [{'id': 454, ...: 32.08, ...}] == []
+E        +  where 200 = <Response [200]>.status_code
+E         
+E         Left contains one more item: {'id': 454, 'offenderId': 720, 'timestamp': '2026-11-26T10:21:10.930364+00:00', 'lat': 32.08, ...}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     {...
+E         
+E         ...Full output truncated, use '-vv' to show)
+
+tests\api\test_offenders_api.py:121: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/720 -> 404 (73.8 ms)
+teardown: passed in 0.081 s
+finished 2026-11-26T10:21:11.466+00:00: ExpectedFail (BUG-10)

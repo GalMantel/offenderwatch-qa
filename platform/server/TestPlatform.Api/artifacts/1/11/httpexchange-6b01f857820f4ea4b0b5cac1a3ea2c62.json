@@ -1,0 +1,34 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:15:48.983+00:00",
+    "elapsedMs": 63.9,
+    "request": {
+      "method": "GET",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/999999",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": null,
+      "body": ""
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:15:48.983+00:00",
+      "elapsedMs": 63.9,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/999999",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+=== tests/api/test_offenders_api.py::test_invalid_location_returns_400[batteryPct-101]
+started 2026-11-26T10:18:01.985+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (92.0 ms)
+setup: passed in 0.102 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/692/locations -> 201 (85.8 ms)
+call: xfailed (known bug: BUG-13: location values are not validated) in 0.096 s
+[failure]
+api = <api.client.OffenderApi object at 0x00000182FCAC4440>
+new_offender = {'id': 692, 'firstName': 'QA', 'lastName': 'Auto', 'nationalId': '648169468', ...}
+field = 'batteryPct', value = 101
+
+    @pytest.mark.xfail(reason="BUG-13: location values are not validated")
+    @pytest.mark.parametrize("field, value", [
+        ("lat", 91),
+        ("speedKmh", -1),
+        ("batteryPct", 101),
+        ("signal", 6),
+    ])
+    def test_invalid_location_returns_400(api, new_offender, field, value):
+        """TC-38..TC-41 | FR-10, API-03"""
+        response = api.add_location(new_offender["id"], valid_location(**{field: value}))
+>       assert response.status_code == 400
+E       assert 201 == 400
+E        +  where 201 = <Response [201]>.status_code
+
+tests\api\test_offenders_api.py:134: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/692 -> 204 (90.3 ms)
+teardown: passed in 0.092 s
+finished 2026-11-26T10:18:02.293+00:00: ExpectedFail (BUG-13)

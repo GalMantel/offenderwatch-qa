@@ -1,0 +1,209 @@
+=== tests/ui/test_offenders_ui.py::test_latest_reading_shows_newest_point[chromium]
+started 2026-11-26T10:21:40.529+00:00
+--- setup ---
+setup: passed in 1.664 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/1/trail -> 200 (145.7 ms)
+call: xfailed (known bug: BUG-12: Latest reading shows the oldest point) in 3.760 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x000002B5F44C3770>
+api = <api.client.OffenderApi object at 0x000002B5F3E84440>
+
+    @pytest.mark.xfail(reason="BUG-12: Latest reading shows the oldest point")
+    def test_latest_reading_shows_newest_point(ui, api):
+        """TC-34 | FR-09"""
+        trail = api.get_trail(1).json()
+        newest = max(trail, key=lambda p: p["timestamp"])
+        ui.search("Cohen")  # don't rely on David Cohen being on page 1: test data shifts the pager
+        ui.select_offender("Cohen", "David")
+>       expect(ui.battery_reading(newest["batteryPct"])).to_be_visible(timeout=3000)
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" get_by_text("68% battery", exact=True) with timeout 3000ms
+E         - waiting for get_by_text("68% battery", exact=True)
+E       
+E       Aria snapshot:
+E       - banner:
+E         - text: 📍
+E         - heading "OffenderWatch" [level=1]
+E         - text: Monitoring Console 25 Offenders 22 Active 459 Trail points
+E       - textbox "Search name or national ID…": Cohen
+E       - button "+ Add Offender"
+E       - table:
+E         - rowgroup:
+E           - row "Name National ID Date of birth Risk Status":
+E             - columnheader "Name"
+E             - columnheader "National ID"
+E             - columnheader "Date of birth"
+E             - columnheader "Risk"
+E             - columnheader "Status"
+E             - columnheader
+E         - rowgroup:
+E           - row "Cohen, David 305412876 07/02/1982 High Active Edit Delete":
+E             - cell "Cohen, David"
+E             - cell "305412876"
+E             - cell "07/02/1982"
+E             - cell "High"
+E             - cell "Active"
+E             - cell "Edit Delete":
+E               - button "Edit"
+E               - button "Delete"
+E       - button "‹ Prev" [disabled]
+E       - text: Page 1 of 1 (1 results)
+E       - button "Next ›" [disabled]
+E       - heading "David Cohen" [level=2]
+E       - text: "National ID: 305412876 · DOB: 07/02/1982 · High Active Latest reading 38.4 km/h 87% battery 4/5 signal Last seen: 09/08/2026, 14:29"
+E       - img
+E       - button "Zoom in"
+E       - button "Zoom out"
+E       - link "Leaflet":
+E         - /url: https://leafletjs.com
+E       - text: © OpenStreetMap contributors
+E       - heading "Trail points (16)" [level=3]
+E       - button "+ Add location"
+E       - table:
+E         - rowgroup:
+E           - row "# Timestamp Latitude Longitude Speed Battery Signal":
+E             - columnheader "#"
+E             - columnheader "Timestamp"
+E             - columnheader "Latitude"
+E             - columnheader "Longitude"
+E             - columnheader "Speed"
+E             - columnheader "Battery"
+E             - columnheader "Signal"
+E         - rowgroup:
+E           - row "1 09/08/2026, 14:29 32.08412 34.77879 23 km/h 68% 1/5":
+E             - cell "1"
+E             - cell "09/08/2026, 14:29"
+E             - cell "32.08412"
+E             - cell "34.77879"
+E             - cell "23 km/h"
+E             - cell "68%"
+E             - cell "1/5"
+E           - row "2 09/08/2026, 10:10 32.08640 34.78046 15.5 km/h 83% 1/5":
+E             - cell "2"
+E             - cell "09/08/2026, 10:10"
+E             - cell "32.08640"
+E             - cell "34.78046"
+E             - cell "15.5 km/h"
+E             - cell "83%"
+E             - cell "1/5"
+E           - row "3 09/08/2026, 13:21 32.08448 34.77776 19.6 km/h 71% 5/5":
+E             - cell "3"
+E             - cell "09/08/2026, 13:21"
+E             - cell "32.08448"
+E             - cell "34.77776"
+E             - cell "19.6 km/h"
+E             - cell "71%"
+E             - cell "5/5"
+E           - row "4 09/08/2026, 09:44 32.08436 34.78075 14.1 km/h 86% 5/5":
+E             - cell "4"
+E             - cell "09/08/2026, 09:44"
+E             - cell "32.08436"
+E             - cell "34.78075"
+E             - cell "14.1 km/h"
+E             - cell "86%"
+E             - cell "5/5"
+E           - row "5 09/08/2026, 13:10 32.08732 34.77988 44.8 km/h 73% 3/5":
+E             - cell "5"
+E             - cell "09/08/2026, 13:10"
+E             - cell "32.08732"
+E             - cell "34.77988"
+E             - cell "44.8 km/h"
+E             - cell "73%"
+E             - cell "3/5"
+E           - row "6 09/08/2026, 10:56 32.08825 34.78265 35.8 km/h 79% 5/5":
+E             - cell "6"
+E             - cell "09/08/2026, 10:56"
+E             - cell "32.08825"
+E             - cell "34.78265"
+E             - cell "35.8 km/h"
+E             - cell "79%"
+E             - cell "5/5"
+E           - row "7 09/08/2026, 09:00 32.08542 34.78429 38.4 km/h 87% 4/5":
+E             - cell "7"
+E             - cell "09/08/2026, 09:00"
+E             - cell "32.08542"
+E             - cell "34.78429"
+E             - cell "38.4 km/h"
+E             - cell "87%"
+E             - cell "4/5"
+E           - row "8 09/08/2026, 14:04 32.08335 34.77887 9.4 km/h 68% 3/5":
+E             - cell "8"
+E             - cell "09/08/2026, 14:04"
+E             - cell "32.08335"
+E             - cell "34.77887"
+E             - cell "9.4 km/h"
+E             - cell "68%"
+E             - cell "3/5"
+E           - row "9 09/08/2026, 10:46 32.08779 34.78232 42.3 km/h 81% 3/5":
+E             - cell "9"
+E             - cell "09/08/2026, 10:46"
+E             - cell "32.08779"
+E             - cell "34.78232"
+E             - cell "42.3 km/h"
+E             - cell "81%"
+E             - cell "3/5"
+E           - row "10 09/08/2026, 12:16 32.08382 34.78073 33.8 km/h 74% 3/5":
+E             - cell "10"
+E             - cell "09/08/2026, 12:16"
+E             - cell "32.08382"
+E             - cell "34.78073"
+E             - cell "33.8 km/h"
+E             - cell "74%"
+E             - cell "3/5"
+E           - row "11 09/08/2026, 09:20 32.08333 34.78158 12.4 km/h 86% 5/5":
+E             - cell "11"
+E             - cell "09/08/2026, 09:20"
+E             - cell "32.08333"
+E             - cell "34.78158"
+E             - cell "12.4 km/h"
+E             - cell "86%"
+E             - cell "5/5"
+E           - row "12 09/08/2026, 11:22 32.08663 34.78467 23.5 km/h 76% 1/5":
+E             - cell "12"
+E             - cell "09/08/2026, 11:22"
+E             - cell "32.08663"
+E             - cell "34.78467"
+E             - cell "23.5 km/h"
+E             - cell "76%"
+E             - cell "1/5"
+E           - row "13 09/08/2026, 12:42 32.08447 34.78145 4.9 km/h 73% 1/5":
+E             - cell "13"
+E             - cell "09/08/2026, 12:42"
+E             - cell "32.08447"
+E             - cell "34.78145"
+E             - cell "4.9 km/h"
+E             - cell "73%"
+E             - cell "1/5"
+E           - row "14 09/08/2026, 13:39 32.08376 34.77689 34.6 km/h 70% 1/5":
+E             - cell "14"
+E             - cell "09/08/2026, 13:39"
+E             - cell "32.08376"
+E             - cell "34.77689"
+E             - cell "34.6 km/h"
+E             - cell "70%"
+E             - cell "1/5"
+E           - row "15 09/08/2026, 10:35 32.08918 34.78229 6.3 km/h 82% 4/5":
+E             - cell "15"
+E             - cell "09/08/2026, 10:35"
+E             - cell "32.08918"
+E             - cell "34.78229"
+E             - cell "6.3 km/h"
+E             - cell "82%"
+E             - cell "4/5"
+E           - row "16 09/08/2026, 11:48 32.08537 34.78177 26.9 km/h 76% 1/5":
+E             - cell "16"
+E             - cell "09/08/2026, 11:48"
+E             - cell "32.08537"
+E             - cell "34.78177"
+E             - cell "26.9 km/h"
+E             - cell "76%"
+E             - cell "1/5"
+
+tests\ui\test_offenders_ui.py:90: AssertionError
+--- teardown ---
+teardown: passed in 0.024 s
+finished 2026-11-26T10:21:46.447+00:00: ExpectedFail (BUG-12)

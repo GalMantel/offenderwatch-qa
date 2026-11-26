@@ -1,0 +1,22 @@
+=== tests/api/test_offenders_api.py::test_search_is_case_insensitive
+started 2026-11-26T10:18:50.280+00:00
+--- setup ---
+setup: passed in 0.001 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders?page=1&pageSize=5&search=amar -> 200 (146.5 ms)
+call: xfailed (known bug: BUG-02: search is case-sensitive) in 0.149 s
+[failure]
+api = <api.client.OffenderApi object at 0x00000193C8764440>
+
+    @pytest.mark.xfail(reason="BUG-02: search is case-sensitive")
+    def test_search_is_case_insensitive(api):
+        """TC-04 | FR-02, API-01"""
+        body = api.list_offenders(search="amar").json()
+>       assert any(o["lastName"] == "Amar" for o in body["items"])
+E       assert False
+E        +  where False = any(<generator object test_search_is_case_insensitive.<locals>.<genexpr> at 0x00000193C8C12CF0>)
+
+tests\api\test_offenders_api.py:61: AssertionError
+--- teardown ---
+teardown: passed in 0.000 s
+finished 2026-11-26T10:18:50.448+00:00: ExpectedFail (BUG-02)

@@ -1,0 +1,10 @@
+=== tests/api/test_smoke.py::test_api_is_reachable
+started 2026-11-26T10:18:02.861+00:00
+--- setup ---
+setup: passed in 0.001 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/stats -> 200 (149.0 ms)
+call: passed in 0.151 s
+--- teardown ---
+teardown: passed in 0.000 s
+finished 2026-11-26T10:18:03.025+00:00: Passed

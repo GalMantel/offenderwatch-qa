@@ -1,0 +1,64 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:18:49.048+00:00",
+    "elapsedMs": 139.9,
+    "request": {
+      "method": "DELETE",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1592",
+      "body": null
+    },
+    "response": {
+      "status": 204,
+      "contentType": null,
+      "body": ""
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T10:18:48.898+00:00",
+      "elapsedMs": 124.7,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Auto\", \"nationalId\": \"236144181\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":1592,\"firstName\":\"QA\",\"lastName\":\"Auto\",\"nationalId\":\"236144181\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T10:18:48.8368984Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:18:49.048+00:00",
+      "elapsedMs": 139.9,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1592",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T10:18:49.205+00:00",
+      "elapsedMs": 155.6,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders/1592",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"error\":\"Offender not found.\"}"
+      }
+    }
+  ]
+}

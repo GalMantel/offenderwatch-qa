@@ -1,0 +1,49 @@
+=== tests/ui/test_offenders_ui.py::test_search_exact_case_finds_offender[chromium]
+started 2026-11-26T10:18:55.590+00:00
+--- setup ---
+setup: passed in 2.105 s
+--- call ---
+call: failed in 5.074 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x00000193C8D2ABA0>
+
+    def test_search_exact_case_finds_offender(ui):
+        """TC-03 | FR-02"""
+        ui.search("Amar")
+>       expect(ui.offender_cell("Amar", "Noa")).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" get_by_role("cell", name="Amar, Noa") with timeout 5000ms
+E         - waiting for get_by_role("cell", name="Amar, Noa")
+E       
+E       Aria snapshot:
+E       - banner:
+E         - text: 📍
+E         - heading "OffenderWatch" [level=1]
+E         - text: Monitoring Console 36 Offenders 16 Active 1203 Trail points
+E       - textbox "Search name or national ID…": Amar
+E       - button "+ Add Offender"
+E       - table:
+E         - rowgroup:
+E           - row "Name National ID Date of birth Risk Status":
+E             - columnheader "Name"
+E             - columnheader "National ID"
+E             - columnheader "Date of birth"
+E             - columnheader "Risk"
+E             - columnheader "Status"
+E             - columnheader
+E         - rowgroup:
+E           - row "No offenders found":
+E             - cell "No offenders found"
+E       - button "‹ Prev" [disabled]
+E       - text: Page 1 of 1 (0 results)
+E       - button "Next ›" [disabled]
+E       - text: 🗺️
+E       - paragraph: Select an offender to view their trail
+
+tests\ui\test_offenders_ui.py:38: AssertionError
+--- teardown ---
+teardown: passed in 0.014 s
+finished 2026-11-26T10:19:02.878+00:00: Failed

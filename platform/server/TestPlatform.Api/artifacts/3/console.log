@@ -1,0 +1,41 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\qa-offenderwatch\automation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.13.5', 'Platform': 'Windows-11-10.0.26200-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0'}}
+rootdir: c:\qa-offenderwatch\automation
+configfile: pytest.ini
+testpaths: tests
+plugins: html-4.2.0, metadata-3.1.1, playwright-0.10.0
+collecting ... collected 26 items
+
+tests/api/test_offenders_api.py::test_create_valid_offender_returns_201 PASSED [  3%]
+tests/api/test_offenders_api.py::test_delete_offender_returns_204 PASSED [  7%]
+tests/api/test_offenders_api.py::test_stats_offender_count_updates_after_create PASSED [ 11%]
+tests/api/test_offenders_api.py::test_total_pages_is_ceiling_of_total XFAIL [ 15%]
+tests/api/test_offenders_api.py::test_search_is_case_insensitive XFAIL   [ 19%]
+tests/api/test_offenders_api.py::test_missing_last_name_returns_400 XFAIL [ 23%]
+tests/api/test_offenders_api.py::test_duplicate_national_id_returns_400 XFAIL [ 26%]
+tests/api/test_offenders_api.py::test_future_date_of_birth_returns_400 XFAIL [ 30%]
+tests/api/test_offenders_api.py::test_invalid_enum_value_returns_400[riskLevel-Extreme] XFAIL [ 34%]
+tests/api/test_offenders_api.py::test_invalid_enum_value_returns_400[status-Sleeping] XFAIL [ 38%]
+tests/api/test_offenders_api.py::test_unknown_offender_returns_404 XFAIL [ 42%]
+tests/api/test_offenders_api.py::test_trail_is_chronological XFAIL (...) [ 46%]
+tests/api/test_offenders_api.py::test_delete_offender_removes_trail XFAIL [ 50%]
+tests/api/test_offenders_api.py::test_invalid_location_returns_400[lat-91] XFAIL [ 53%]
+tests/api/test_offenders_api.py::test_invalid_location_returns_400[speedKmh--1] XFAIL [ 57%]
+tests/api/test_offenders_api.py::test_invalid_location_returns_400[batteryPct-101] XFAIL [ 61%]
+tests/api/test_offenders_api.py::test_invalid_location_returns_400[signal-6] XFAIL [ 65%]
+tests/api/test_smoke.py::test_api_is_reachable PASSED                    [ 69%]
+tests/ui/test_offenders_ui.py::test_search_exact_case_finds_offender[chromium] PASSED [ 73%]
+tests/ui/test_offenders_ui.py::test_latest_reading_shows_valid_point[chromium] PASSED [ 76%]
+tests/ui/test_offenders_ui.py::test_pager_reaches_every_page[chromium] XFAIL [ 80%]
+tests/ui/test_offenders_ui.py::test_search_lowercase_finds_offender[chromium] XFAIL [ 84%]
+tests/ui/test_offenders_ui.py::test_date_of_birth_displayed_as_stored[chromium] XFAIL [ 88%]
+tests/ui/test_offenders_ui.py::test_latest_reading_shows_newest_point[chromium] XFAIL [ 92%]
+tests/ui/test_offenders_ui.py::test_edit_keeps_unchanged_risk_level[chromium] XFAIL [ 96%]
+tests/ui/test_offenders_ui.py::test_offender_page_survives_bad_signal[chromium] XFAIL [100%]
+
+---- generated xml file: c:\qa-offenderwatch\automation\reports\junit.xml -----
+Results reported to the platform: run 3 (http://localhost:5080)
+- Generated html report: file:///c:/qa-offenderwatch/automation/reports/report.html -
+======================= 6 passed, 20 xfailed in 46.32s ========================

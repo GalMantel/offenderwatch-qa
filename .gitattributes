@@ -1,0 +1,5 @@
+# Evidence files are immutable and checked against the SHA-256 recorded when they were stored
+# (TM-08). Git must never rewrite their line endings on checkout, or every log and JSON file
+# would be flagged "file changed after it was stored". Store them byte for byte.
+platform/server/TestPlatform.Api/artifacts/** binary
+*.db binary

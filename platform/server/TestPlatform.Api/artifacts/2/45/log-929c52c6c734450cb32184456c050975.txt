@@ -1,0 +1,56 @@
+=== tests/ui/test_offenders_ui.py::test_search_exact_case_finds_offender[chromium]
+started 2026-11-26T10:16:58.953+00:00
+--- setup ---
+setup: passed in 4.068 s
+--- call ---
+call: failed in 5.183 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x000001C66479ABA0>
+
+    def test_search_exact_case_finds_offender(ui):
+        """TC-03 | FR-02"""
+        ui.search("Amar")
+>       expect(ui.offender_cell("Amar", "Noam")).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" get_by_role("cell", name="Amar, Noam") with timeout 5000ms
+E         - waiting for get_by_role("cell", name="Amar, Noam")
+E       
+E       Aria snapshot:
+E       - banner:
+E         - text: 📍
+E         - heading "OffenderWatch" [level=1]
+E         - text: Monitoring Console 25 Offenders 22 Active 442 Trail points
+E       - textbox "Search name or national ID…": Amar
+E       - button "+ Add Offender"
+E       - table:
+E         - rowgroup:
+E           - row "Name National ID Date of birth Risk Status":
+E             - columnheader "Name"
+E             - columnheader "National ID"
+E             - columnheader "Date of birth"
+E             - columnheader "Risk"
+E             - columnheader "Status"
+E             - columnheader
+E         - rowgroup:
+E           - row "Amar, Noa 205432198 06/01/1998 Low Active Edit Delete":
+E             - cell "Amar, Noa"
+E             - cell "205432198"
+E             - cell "06/01/1998"
+E             - cell "Low"
+E             - cell "Active"
+E             - cell "Edit Delete":
+E               - button "Edit"
+E               - button "Delete"
+E       - button "‹ Prev" [disabled]
+E       - text: Page 1 of 1 (1 results)
+E       - button "Next ›" [disabled]
+E       - text: 🗺️
+E       - paragraph: Select an offender to view their trail
+
+tests\ui\test_offenders_ui.py:38: AssertionError
+--- teardown ---
+teardown: passed in 0.036 s
+finished 2026-11-26T10:17:08.384+00:00: Failed

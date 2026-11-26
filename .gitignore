@@ -23,6 +23,7 @@ obj/
 platform/server/TestPlatform.Api/database/
 platform/server/TestPlatform.Api/artifacts/
 platform/server/TestPlatform.Api/Data/*.db
+platform/server/TestPlatform.Api/Data/old-run-artifacts/
 
 # Node
 node_modules/

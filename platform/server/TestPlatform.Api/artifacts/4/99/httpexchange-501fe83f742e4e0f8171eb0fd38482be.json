@@ -1,0 +1,34 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T10:19:06.873+00:00",
+    "elapsedMs": 117.0,
+    "request": {
+      "method": "GET",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders?page=1&pageSize=5",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"items\":[{\"id\":639,\"firstName\":\"\",\"lastName\":\"\",\"nationalId\":\"string\",\"dateOfBirth\":\"string\",\"riskLevel\":\"string\",\"status\":\"string\",\"createdAt\":\"2026-08-22T13:43:17.4229218Z\"},{\"id\":1409,\"firstName\":\"ApiTest\",\"lastName\":\"\",\"nationalId\":\"990001002\",\"dateOfBirth\":\"1995-06-15\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-06T16:05:28.3857880Z\"},{\"id\":6,\"firstName\":\"Dana3\",\"lastName\":\"Azulay\",\"nationalId\":\"207654321\",\"dateOfBirth\":\"1995-05-09\",\"riskLevel\":\"Low\",\"status\":\"Inactive\",\"createdAt\":\"2026-06-06T13:15:00.000Z\"},{\"id\":1,\"firstName\":\"David\",\"lastName\":\"Cohen\",\"nationalId\":\"305412876\",\"dateOfBirth\":\"1987-10-01\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-06-01T08:15:00.000Z\"},{\"id\":598,\"firstName\":\"Dup\",\"lastName\":\"Colman\",\"nationalId\":\"305412876\",\"dateOfBirth\":\"1990-05-05\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-08-21T10:06:15.5941791Z\"}],\"total\":36,\"page\":1,\"pageSize\":5,\"totalPages\":7}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "call",
+      "at": "2026-11-26T10:19:06.873+00:00",
+      "elapsedMs": 117.0,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/api/offenders?page=1&pageSize=5",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"items\":[{\"id\":639,\"firstName\":\"\",\"lastName\":\"\",\"nationalId\":\"string\",\"dateOfBirth\":\"string\",\"riskLevel\":\"string\",\"status\":\"string\",\"createdAt\":\"2026-08-22T13:43:17.4229218Z\"},{\"id\":1409,\"firstName\":\"ApiTest\",\"lastName\":\"\",\"nationalId\":\"990001002\",\"dateOfBirth\":\"1995-06-15\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-06T16:05:28.3857880Z\"},{\"id\":6,\"firstName\":\"Dana3\",\"lastName\":\"Azulay\",\"nationalId\":\"207654321\",\"dateOfBirth\":\"1995-05-09\",\"riskLevel\":\"Low\",\"status\":\"Inactive\",\"createdAt\":\"2026-06-06T13:15:00.000Z\"},{\"id\":1,\"firstName\":\"David\",\"lastName\":\"Cohen\",\"nationalId\":\"305412876\",\"dateOfBirth\":\"1987-10-01\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-06-01T08:15:00.000Z\"},{\"id\":598,\"firstName\":\"Dup\",\"lastName\":\"Colman\",\"nationalId\":\"305412876\",\"dateOfBirth\":\"1990-05-05\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-08-21T10:06:15.5941791Z\"}],\"total\":36,\"page\":1,\"pageSize\":5,\"totalPages\":7}"
+      }
+    }
+  ]
+}
