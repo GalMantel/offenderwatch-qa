@@ -73,7 +73,7 @@ def test_search_lowercase_finds_offender(ui, ui_offender):
     expect(ui.offender_cell(ui_offender["lastName"], ui_offender["firstName"])).to_be_visible(timeout=3000)
 
 
-@pytest.mark.xfail(reason="BUG-03: UI displays dates one month earlier", raises=AssertionError)
+@pytest.mark.xfail(reason="BUG-03: UI displays dates of birth one month earlier", raises=AssertionError)
 def test_date_of_birth_displayed_as_stored(ui, ui_offender):
     """TC-10 | FR-06  (stored DOB is 1990-03-15)"""
     ui.search(ui_offender["lastName"])

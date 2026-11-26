@@ -7,7 +7,7 @@ Summary table (dashboard input): [automation/docs/bugs.csv](automation/docs/bugs
 |---|---|---|---|---|---|---|
 | BUG-01 | totalPages rounded down; last offenders unreachable | High | High | FR-01, API-01 | API | Open |
 | BUG-02 | Search is case-sensitive | Medium | High | FR-02, API-01 | API | Open |
-| BUG-03 | UI displays dates one month earlier than stored | High | High | FR-06 | UI | Open |
+| BUG-03 | UI displays dates of birth one month earlier than stored | High | High | FR-06 | UI | Open |
 | BUG-04 | Required last name / national ID not enforced | High | High | FR-03, API-03 | API + UI | Open |
 | BUG-05 | Duplicate national ID accepted | High | High | FR-03, API-03 | API | Open |
 | BUG-06 | Future date of birth accepted | Medium | Medium | FR-03, API-03 | API | Open |
@@ -77,7 +77,7 @@ Response of `GET /api/offenders?page=3&pageSize=5`:
 
 ---
 
-## BUG-03: UI displays every date one month earlier than the stored value
+## BUG-03: UI displays every date of birth one month earlier than the stored value
 
 - **Severity:** High · **Priority:** High
 - **Requirement:** FR-06
@@ -91,7 +91,9 @@ Response of `GET /api/offenders?page=3&pageSize=5`:
 
 **Expected:** The UI shows 15/03/1990, matching the stored value (FR-06).
 
-**Actual:** The UI shows 15/02/1990. It happens for every date (also seen: 26/11/2026 shown as 26/10/2026).
+**Actual:** The UI shows 15/02/1990. It happens for every date of birth, in the offender list and in the offender header. For example, David Cohen's stored `1982-03-07` is shown as 07/02/1982 (see the [BUG-11 screenshot](docs/evidence/BUG-11-map-zigzag.png)).
+
+**Scope:** Trail timestamps are displayed correctly. David Cohen's point stored at `2026-08-09T11:29Z` shows as 09/08/2026, and a point added on 2026-11-26 shows as 26/11/2026 (see the [BUG-14 screenshot](docs/evidence/BUG-14-network-payload.png)). Only the date-of-birth formatting is wrong.
 
 **Layer evidence:**
 
@@ -104,7 +106,7 @@ Response of `GET /api/offenders?page=3&pageSize=5`:
 
 The data is correct at every API step. Only the UI rendering subtracts a month, which is likely a 0-based JavaScript month (`getMonth()`) used without +1.
 
-**Impact:** Operators see wrong dates of birth for every offender. That can lead to misidentification. It also hides the real values when someone checks a record by eye.
+**Impact:** Operators see the wrong date of birth for every offender. That can lead to misidentification. It also hides the real values when someone checks a record by eye.
 
 **Status:** Open
 
@@ -390,7 +392,9 @@ Visible in the BUG-11 screenshot ([docs/evidence/BUG-11-map-zigzag.png](docs/evi
 - The form showed no error for any of the 5 entries, so no client-side check ran.
 - `GET /api/offenders/198/trail` returns points 255–259 holding exactly the values typed (lat 91, lon 181, speed −1, battery 101, signal 6). For them to be stored, the form must have sent them unchanged to the API: the UI neither blocked nor corrected them.
 - This is a separate defect from BUG-13: FR-10 requires the operator to be told the value is invalid. Even after the API is fixed, the form must show a clear message rather than leave the operator with a raw server error.
-- *To attach:* DevTools → Network screenshot of the `POST /api/offenders/198/locations` request body for one of the entries.
+- Network capture (repeated 2026-11-26 with battery 101, so the page does not crash as in BUG-15): the form's `POST .../locations` request carries `batteryPct: 101` unchanged, and the trail table then lists point 548 with **101%**.
+
+![Add-location form sends battery 101; the point is stored](docs/evidence/BUG-14-network-payload.png)
 
 **Status:** Open
 
