@@ -55,6 +55,15 @@ public class RunsController(RunReporter reporter, RunLauncher launcher, Artifact
     public Task<IReadOnlyList<RunSummaryDto>> List(int? environmentId = null, int limit = 100) =>
         reporter.ListRunsAsync(environmentId, limit);
 
+    /// <summary>
+    /// B-02: compare two runs. head = the run to judge; base = the reference (default: the previous
+    /// run on the same environment). Lists what regressed, recovered, is new or missing, and the totals.
+    /// </summary>
+    [HttpGet("compare")]
+    [ProducesResponseType<RunComparisonDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<RunComparisonDto> Compare(int head, int? @base = null) => reporter.CompareAsync(head, @base);
+
     /// <summary>One run with every scenario result and its evidence.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<RunDetailDto>(StatusCodes.Status200OK)]

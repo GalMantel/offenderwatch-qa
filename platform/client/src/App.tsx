@@ -1,5 +1,6 @@
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { useLiveState } from './live'
+import { Compare } from './pages/Compare'
 import { Dashboard } from './pages/Dashboard'
 import { Environments } from './pages/Environments'
 import { RunDetail } from './pages/RunDetail'
@@ -26,6 +27,7 @@ export default function App() {
           <span className="brand">OffenderWatch <span className="muted">Test Management</span></span>
           <NavLink to="/" end>Dashboard</NavLink>
           <NavLink to="/runs">Runs</NavLink>
+          <NavLink to="/compare">Compare</NavLink>
           <NavLink to="/tests">Tests</NavLink>
           <NavLink to="/test-data">Test data</NavLink>
           <NavLink to="/environments">Environments</NavLink>
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/runs" element={<Runs />} />
             <Route path="/runs/:id" element={<RunDetail />} />
+            <Route path="/compare" element={<Compare />} />
             <Route path="/tests" element={<Tests />} />
             <Route path="/tests/:id" element={<TestHistory />} />
             <Route path="/test-data" element={<TestData />} />

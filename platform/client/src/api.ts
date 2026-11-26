@@ -128,6 +128,21 @@ export interface CleanupReport {
   deleted: number; alreadyGone: number; blocked: number; failed: number
 }
 
+export type ComparisonGroup = 'Regressed' | 'Recovered' | 'New' | 'Missing' | 'NotComparable' | 'OtherChange' | 'Unchanged'
+
+export interface ComparisonRow {
+  testCaseId: number; externalId: string; name: string; layer: Layer
+  testCaseRefs: string | null; requirements: string | null
+  baseOutcome: Outcome | null; baseResultId: number | null; baseBugRef: string | null
+  headOutcome: Outcome | null; headResultId: number | null; headBugRef: string | null; headFailureMessage: string | null
+  group: ComparisonGroup; transition: Transition
+}
+
+export interface RunComparison {
+  base: RunSummary; head: RunSummary; sameEnvironment: boolean; sameCode: boolean | null
+  counts: Record<ComparisonGroup, number>; rows: ComparisonRow[]
+}
+
 /** An API refusal (4xx/5xx), carrying the server's ProblemDetails title or validation errors. */
 export class ApiError extends Error {
   readonly status: number
@@ -173,6 +188,7 @@ export const api = {
   launch: (body: { environmentId?: number; marker?: string }) => request<RunSummary>('POST', '/api/runs/launch', body),
   stop: (id: number) => request<RunSummary>('POST', `/api/runs/${id}/stop`),
   console: (id: number) => request<string>('GET', `/api/runs/${id}/console`),
+  compare: (head: number, base?: number) => request<RunComparison>('GET', `/api/runs/compare${qs({ head, base })}`),
 
   tests: (environmentId?: number) => request<TestSummary[]>('GET', `/api/tests${qs({ environmentId })}`),
   history: (id: number, environmentId?: number) => request<TestHistory>('GET', `/api/tests/${id}/history${qs({ environmentId })}`),

@@ -60,7 +60,7 @@ export function Runs() {
         {!runs ? <p className="muted">Loading…</p> : runs.length === 0 ? <p className="muted">No runs yet.</p> : (
           <table className="table">
             <thead>
-              <tr><th>Run</th><th>Environment</th><th>Status</th><th>Trigger</th><th>Started</th><th>Ended</th><th className="num">Duration</th><th>Results</th></tr>
+              <tr><th>Run</th><th>Environment</th><th>Status</th><th>Trigger</th><th>Started</th><th>Ended</th><th className="num">Duration</th><th>Results</th><th /></tr>
             </thead>
             <tbody>
               {runs.map((r) => {
@@ -76,6 +76,7 @@ export function Runs() {
                     <td>{fmtDateTime(r.finishedAt)}</td>
                     <td className="num">{fmtDuration(live ?? r.durationMs)}</td>
                     <td><TotalsInline t={r.totals} /></td>
+                    <td>{r.status !== 'Running' && r.status !== 'Queued' && <Link to={`/compare?head=${r.id}`} title="Compare with the previous run on this environment">Compare</Link>}</td>
                   </tr>
                 )
               })}

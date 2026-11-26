@@ -66,6 +66,7 @@ needs no CORS setup. To use another API address, set `PLATFORM_API` (e.g.
 |---|---|---|
 | **Dashboard** (`/`) | TM-07 | Per environment: **GO / NO-GO** with its reasons and the run it is based on; any run in progress. Pass rate across runs. The tests **failing now**, how long each has been failing, and when each last passed. |
 | **Runs** (`/runs`) | TM-02 | **Start a run** (environment + full suite / API only / UI only). Every run: environment, status (and why it ended), trigger, start, end, duration, totals. Updates live. |
+| **Compare** (`/compare`) | B-02 | Two runs test by test: regressed, recovered, new, missing, and totals before → after. |
 | **Run** (`/runs/:id`) | TM-02, 03, 08 | Live: each scenario moves Queued → Running → result; totals and a progress bar update; pytest's console streams. **Stop run** button. Each scenario opens to its duration, failure message, stack trace and **evidence**: screenshot, log, and request/response, each marked "unchanged since stored" from its SHA-256 check. Works the same for past runs. |
 | **Tests** (`/tests`) | TM-04 | Every test's current state on each environment: passing / known bug / failing, for how long, and whether it ever changed. |
 | **Test history** (`/tests/:id`) | TM-04, 08 | One test across all runs, oldest → newest: a strip of results with ▼ regression / ▲ recovery marks, a headline ("failing unexpectedly for 2 days, since run #12; last passed run #11"), and every past result linking to its evidence. |
@@ -450,7 +451,8 @@ gone, because the suite's fixtures delete their own data. The location points ar
 | Bonus | How to see it working |
 |---|---|
 | **B-01 Flakiness detection** | *Dashboard → Flaky tests*, or *Tests → test_offender_page_survives_bad_signal → Gal instance*: the **Flaky** badge, the explanation, and the alternation in runs #11–#16 on one code version. Filter: *Tests → Only flaky tests*. |
-| **B-06 Platform self-tests** | `cd platform; dotnet test`: 59 xUnit tests, about 10 s, no network, no real application. |
+| **B-02 Run comparison** | *Runs → #2 → Compare with the previous run*: 1 regressed (the deliberate change), 25 unchanged, totals before → after. Any two runs: *Compare* in the top bar. *#3 → #4* shows the different-environments warning. |
+| **B-06 Platform self-tests** | `cd platform; dotnet test`: 74 xUnit tests, about 10 s, no network, no real application. |
 
 ### B-01: flakiness detection
 
@@ -485,10 +487,44 @@ fix is not flaky" and "unknown versions are never judged".
 
 ![Flaky test history](docs/screenshots/flaky-history.png)
 
+### B-02: run comparison
+
+`GET /api/runs/compare?head={run}&base={run}` and the *Compare* page. Without `base`, a run is
+compared with **the previous run on the same environment**: one click from any finished run
+(*Compare with the previous run*) or from the runs list.
+
+Each test lands in exactly one group. The states and transitions are the **same as the
+history's** (section 7), so "regressed" means the same thing on every page:
+
+| Group | Meaning |
+|---|---|
+| **Regressed** | Healthy in the older run (passed, or failed only because of its known bug), failing unexpectedly in the newer one. Shown first. |
+| **Recovered** | Failing before, healthy now. |
+| **New / Missing** | Only in the newer / older run: added or removed tests, or a different scope (e.g. a UI-only run). |
+| **Not comparable** | Executed in one run only (skipped, or not run because a run was stopped). Not counted as a regression. |
+| **Other changes** | A known bug appeared, or a bug was fixed. |
+| **Unchanged** | The same state in both runs. A known bug that is still open is not news. |
+
+The page also shows the totals before → after with the change. It warns when the runs are on
+**different environments** (differences may be environmental, not the product), and when they
+ran **different test code** (from the code version recorded for B-01).
+
+Checked on the recorded runs:
+- #1 → #2: exactly the deliberately broken test regressed;
+- #2 → #3: it recovered;
+- #3 → #4: different-environments warning and 1 regression;
+- #16 → #17: 18 API tests "new" (UI-only run → full run);
+- a stopped run's unfinished tests are "not comparable", never regressions.
+
+15 unit tests cover every pair of outcomes.
+
+![Run comparison](docs/screenshots/compare-runs.png)
+
 ### B-06: platform self-tests (`server/TestPlatform.Api.Tests`)
 
 | File | What it proves |
 |---|---|
+| `RunComparerTests` | **B-02:** every pair of outcomes lands in the right group (regressed, recovered, other change, unchanged, not comparable), new and missing tests, and each test appears once. |
 | `HistoryAnalyzerTests` | **TM-04 transition logic and B-01 flakiness:** every outcome's state. Regression, recovery, known bug appeared, bug fixed. The BUG-15 pattern (xfail → XPASS → xfail) is a regression and then a recovery. Skipped and not-run results neither cause nor hide a transition. The streak gives the right "failing since" and "last passed". |
 | `SeedDataGuardTests` | **TM-06 clean-up guard:** the delete client refuses seeded ids 1, 3, 11, and anything that is not an id, **without sending any request**. The clean-up blocks seeded records and contacts the application about nothing it did not register. It deletes leftovers (204), reports already-gone ones (404) and BUG-10 points, and uses the URL the run actually tested. It is refused during a run, and a failed delete is retried next time. |
 | `VerdictRulesTests` | **TM-07:** GO / NO-GO for each rule. A stopped run, an unexpected failure, a known bug against its requirement, and open Critical/High defects (only "Closed" counts) each give NO-GO. Medium defects do not. The register and the automation are cross-checked. |

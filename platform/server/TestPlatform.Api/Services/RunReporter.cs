@@ -179,6 +179,41 @@ public class RunReporter(PlatformDbContext db, IRunEvents events, TimeProvider c
         return runs.Select(r => ToSummary(r, live.GetValueOrDefault(r.Id))).ToList();
     }
 
+    /// <summary>
+    /// B-02: compare two runs test by test. Without a base, the head run is compared with the
+    /// previous run on the same environment.
+    /// </summary>
+    public async Task<RunComparisonDto> CompareAsync(int headId, int? baseId)
+    {
+        var head = await GetRunDetailAsync(headId);
+        baseId ??= await db.Runs.AsNoTracking()
+                       .Where(r => r.EnvironmentId == head.Run.EnvironmentId && r.CreatedAt < head.Run.CreatedAt)
+                       .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+                       .Select(r => (int?)r.Id).FirstOrDefaultAsync()
+                   ?? throw ApiException.NotFound($"Run {headId} is the first run on '{head.Run.EnvironmentName}'; pick a run to compare it with.");
+        if (baseId == headId) throw ApiException.BadRequest("Pick two different runs.");
+        var basis = await GetRunDetailAsync(baseId.Value);
+
+        var items = RunComparer.Compare(
+            basis.Results.Select(r => new ComparedOutcome(r.ExternalId, r.Outcome)),
+            head.Results.Select(r => new ComparedOutcome(r.ExternalId, r.Outcome)));
+        var baseById = basis.Results.ToDictionary(r => r.ExternalId);
+        var headById = head.Results.ToDictionary(r => r.ExternalId);
+        var rows = items.Select(i =>
+        {
+            baseById.TryGetValue(i.ExternalId, out var b);
+            headById.TryGetValue(i.ExternalId, out var h);
+            var any = (h ?? b)!;
+            return new ComparisonRowDto(any.TestCaseId, i.ExternalId, any.Name, any.Layer, any.TestCaseRefs, any.Requirements,
+                i.BaseOutcome, b?.Id, b?.BugRef, i.HeadOutcome, h?.Id, h?.BugRef, h?.FailureMessage, i.Group, i.Transition);
+        }).ToList();
+
+        bool? sameCode = basis.Run.CodeVersion is null || head.Run.CodeVersion is null
+            ? null : basis.Run.CodeVersion == head.Run.CodeVersion;
+        var counts = Enum.GetValues<ComparisonGroup>().ToDictionary(g => g, g => rows.Count(r => r.Group == g));
+        return new RunComparisonDto(basis.Run, head.Run, basis.Run.EnvironmentId == head.Run.EnvironmentId, sameCode, counts, rows);
+    }
+
     public async Task<RunDetailDto> GetRunDetailAsync(int runId)
     {
         var run = await db.Runs.AsNoTracking().SingleOrDefaultAsync(r => r.Id == runId)

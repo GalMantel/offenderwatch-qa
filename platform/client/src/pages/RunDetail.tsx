@@ -95,8 +95,10 @@ function RunPage({ runId }: { runId: number }) {
           </p>
           {run.statusReason && <p className="reason">{run.statusReason}</p>}
         </div>
-        {active && (
+        {active ? (
           <button className="danger" onClick={stop} disabled={stopping}>{stopping ? 'Stopping…' : '⏹ Stop run'}</button>
+        ) : (
+          <Link className="button-link" to={`/compare?head=${run.id}`}>Compare with the previous run →</Link>
         )}
       </header>
       {error && <p className="error">{error}</p>}
