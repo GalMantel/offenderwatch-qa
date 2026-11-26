@@ -120,7 +120,7 @@ public class RunReporter(PlatformDbContext db, IRunEvents events, TimeProvider c
     /// Ends a run. Scenarios that never finished become NotRun, and the totals are stored.
     /// Also used by the platform itself when it stops a run or the runner dies (step 4).
     /// </summary>
-    public async Task<RunSummaryDto> FinishRunAsync(int runId, RunStatus status)
+    public async Task<RunSummaryDto> FinishRunAsync(int runId, RunStatus status, string? reason = null)
     {
         if (!IsFinal(status))
             throw ApiException.BadRequest("A run can only finish as Completed, Stopped or Aborted.");
@@ -141,6 +141,7 @@ public class RunReporter(PlatformDbContext db, IRunEvents events, TimeProvider c
 
         var totals = Count(results.Select(r => (r.Status, r.Outcome)));
         run.Status = status;
+        run.StatusReason = reason;
         run.StartedAt ??= now;
         run.FinishedAt = now;
         run.Total = totals.Total;
@@ -213,7 +214,7 @@ public class RunReporter(PlatformDbContext db, IRunEvents events, TimeProvider c
     }
 
     private static RunSummaryDto ToSummary(Run r, RunTotals? live) => new(
-        r.Id, r.EnvironmentId, r.EnvironmentName, r.BaseUrl, r.Status, r.Trigger, r.Runner,
+        r.Id, r.EnvironmentId, r.EnvironmentName, r.BaseUrl, r.Status, r.StatusReason, r.Trigger, r.Runner,
         r.CreatedAt, r.StartedAt, r.FinishedAt,
         r.StartedAt is DateTime s && r.FinishedAt is DateTime f ? (f - s).TotalMilliseconds : null,
         live ?? new RunTotals(r.Total, r.Passed, r.Failed, r.ExpectedFailed, r.Skipped, r.NotRun, 0));

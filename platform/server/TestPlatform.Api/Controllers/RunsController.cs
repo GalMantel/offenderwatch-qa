@@ -12,8 +12,44 @@ namespace TestPlatform.Api.Controllers;
 [ApiController]
 [Route("api/runs")]
 [Produces("application/json")]
-public class RunsController(RunReporter reporter) : ControllerBase
+public class RunsController(RunReporter reporter, RunLauncher launcher, ArtifactPaths paths) : ControllerBase
 {
+    /// <summary>
+    /// Start the test suite from the platform against an environment (TM-02). Returns at once
+    /// (202) with the queued run; progress then streams over SignalR (/hubs/runs).
+    /// </summary>
+    [HttpPost("launch")]
+    [ProducesResponseType<RunSummaryDto>(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<RunSummaryDto>> Launch(LaunchRunRequest request)
+    {
+        var run = await launcher.LaunchAsync(request);
+        return AcceptedAtAction(nameof(Get), new { id = run.Id }, run);
+    }
+
+    /// <summary>
+    /// Stop a run mid-way. A run the platform started has its process tree killed; scenarios that
+    /// never finished become NotRun. Results already reported stay as they are.
+    /// </summary>
+    [HttpPost("{id:int}/stop")]
+    [ProducesResponseType<RunSummaryDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<RunSummaryDto> Stop(int id) => launcher.StopRunAsync(id);
+
+    /// <summary>The full console output of a run the platform started (text). Grows while it runs.</summary>
+    [HttpGet("{id:int}/console")]
+    [Produces("text/plain")]
+    public async Task<IActionResult> Console(int id)
+    {
+        await reporter.GetRunDetailAsync(id); // 404 for an unknown run
+        var file = paths.ConsoleLog(id);
+        if (!System.IO.File.Exists(file)) return Content("", "text/plain");
+        // The launcher may still be writing: open shared.
+        await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
+        return Content(await reader.ReadToEndAsync(), "text/plain; charset=utf-8");
+    }
+
     /// <summary>List runs, newest first.</summary>
     [HttpGet]
     public Task<IReadOnlyList<RunSummaryDto>> List(int? environmentId = null, int limit = 100) =>
@@ -56,5 +92,6 @@ public class RunsController(RunReporter reporter) : ControllerBase
 
     /// <summary>End the run. Unfinished scenarios become NotRun; totals are stored.</summary>
     [HttpPost("{id:int}/finish")]
-    public Task<RunSummaryDto> Finish(int id, FinishRunRequest request) => reporter.FinishRunAsync(id, request.Status!.Value);
+    public Task<RunSummaryDto> Finish(int id, FinishRunRequest request) =>
+        reporter.FinishRunAsync(id, request.Status!.Value, request.Reason);
 }

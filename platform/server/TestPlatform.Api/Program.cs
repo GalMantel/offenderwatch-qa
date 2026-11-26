@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TestPlatform.Api.Data;
+using TestPlatform.Api.Realtime;
 using TestPlatform.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,7 +22,15 @@ builder.Services.AddDbContext<PlatformDbContext>(o => o.UseSqlite(connection.ToS
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RunReporter>();
 builder.Services.AddScoped<EvidenceStore>();
-builder.Services.AddSingleton<IRunEvents, NoRunEvents>(); // replaced by SignalR in step 4
+builder.Services.AddSingleton<ArtifactPaths>();
+
+// --- Runs started by the platform + real-time progress (TM-02, TM-03) ----------------
+builder.Services.Configure<RunnerOptions>(builder.Configuration.GetSection("Runner"));
+builder.Services.AddSingleton<RunLauncher>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<RunLauncher>()); // kills children on shutdown
+builder.Services.AddSignalR()
+    .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<IRunEvents, SignalRRunEvents>();
 
 // --- Web API ----------------------------------------------------------------------
 builder.Services.AddControllers()
@@ -48,6 +57,8 @@ using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Database.Migrate();
 }
+// A run this platform started that is still open after a restart has lost its process.
+await RunLauncher.AbortOrphanedRunsAsync(app.Services);
 
 // Refused requests and attempts to rewrite history are client errors (4xx), not crashes.
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
@@ -67,6 +78,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors();
 app.MapControllers();
+app.MapHub<RunHub>(RunHub.Path);
 app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 
 app.Run();

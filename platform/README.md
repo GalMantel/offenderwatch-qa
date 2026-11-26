@@ -5,7 +5,7 @@ and keeps the full history of every test.
 
 - **Back end:** ASP.NET Core Web API (.NET 10 LTS, C#), Swagger, EF Core + SQLite
 - **Front end:** React + Vite *(step 6)*
-- **Real-time:** SignalR *(step 4)*
+- **Real-time:** SignalR
 
 > Work in progress. Sections marked *(step n)* are filled in as the platform is built.
 
@@ -24,6 +24,15 @@ dotnet run --project server\TestPlatform.Api
 - API: <http://localhost:5080>, Swagger UI: <http://localhost:5080/swagger>
 - On startup the API creates or upgrades the database from the EF Core migrations, so a clean
   machine needs no separate database step.
+- To start runs from the platform, the Part 3 suite must be installed first (its `.venv`, see
+  `automation/README.md`). The API finds it through the `Runner` settings in `appsettings.json`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Runner:WorkingDirectory` | `../../../automation` | The suite's folder, relative to the API project |
+| `Runner:Python` | `.venv/Scripts/python.exe` | The interpreter, relative to the suite's folder. On macOS/Linux: `.venv/bin/python` |
+| `Runner:PlatformUrl` | *(empty)* | The URL the plugin reports back to. Empty means the API's own listening address |
+| `Runner:AllowedMarkers` | `api`, `ui` | The only values a user can pick to run one layer. No free-form arguments reach the command line |
 
 ## 2. Database
 
@@ -56,7 +65,11 @@ to delete a parent that history points to.
 |---|---|---|
 | `GET/POST /api/environments`, `GET/PUT/DELETE /api/environments/{id}` | 01 | Manage environments. `DELETE` removes an unused environment (204) or archives one with runs (200). |
 | `POST /api/environments/{id}/default` | 01 | Make an environment the default for new runs. |
+| `POST /api/runs/launch` `{environmentId?, marker?}` | 02 | Start the suite from the platform against an environment. Returns 202 with the queued run at once; progress streams over SignalR. |
+| `POST /api/runs/{id}/stop` | 02 | Stop a run mid-way (see section 6). |
 | `GET /api/runs`, `GET /api/runs/{id}` | 02 | Runs list (newest first, with totals and duration) and one run with every scenario result and its evidence. |
+| `GET /api/runs/{id}/console` | 02 | Full pytest console output of a run the platform started. |
+| SignalR hub `/hubs/runs` | 03 | Live progress (see section 6). |
 | `GET /api/evidence/{id}` | 08 | Download an evidence file. |
 | `GET /api/test-data?environmentId=&runId=&status=` | 06 | Accumulated test data, with the run and scenario that created it. |
 
@@ -113,7 +126,7 @@ these reasons:
   not at clean-up. If a run is killed, the `cleanup` fixture never runs, but the platform
   still knows what to delete (TM-06).
 
-The platform still **starts** pytest itself (step 4), so a run can be started and stopped
+The platform still **starts** pytest itself (section 6), so a run can be started and stopped
 from the UI. Only the reporting direction is push.
 
 | Captured | How |
@@ -154,3 +167,54 @@ Immutability:
   closed.
 - The file name and extension come from the content type and a generated id, never from the
   uploaded file name. Allowed types: PNG, JPEG, plain text and JSON, up to 20 MB each.
+
+## 6. Starting, stopping and watching runs (TM-02, TM-03)
+
+### Run lifecycle
+
+`POST /api/runs/launch` creates a **Queued** run with trigger `Manual`. It then starts
+`python -m pytest --base-url <the run's URL>` in the suite's folder as a child process, with
+`PLATFORM_URL` and `PLATFORM_RUN_ID` set. The plugin then reports the run as it executes
+(section 4).
+
+| Situation | What the platform does | Run ends as |
+|---|---|---|
+| pytest finishes normally | The plugin reports the end of the run. | `Completed` |
+| **Stop** pressed | Kills the **whole process tree** (pytest and its browser), waits for it to exit, then ends the run. Scenarios that never finished become `NotRun`; results already reported stay as they are. | `Stopped` ("Stopped by user.") |
+| pytest crashes or is killed from outside | The exit monitor sees the process end without the end of the run having been reported. | `Aborted` ("pytest exited with code N …") |
+| The platform shuts down normally | Kills its running suites first, so no pytest outlives the platform. | `Aborted` ("The platform shut down …") |
+| The platform crashes mid-run | At the next startup, every run the platform started that is still open has lost its process. | `Aborted` ("The platform restarted …") |
+| A run pushed by an external runner stops reporting | There is no process to kill. **Stop** closes the run, so it never stays "Running" forever. | `Stopped` |
+
+Rules worth knowing:
+- **One platform-started run at a time** (a second launch gets 409). The suite writes shared
+  report files, and several tests compare global totals before and after an action, so two
+  runs at once would make each other fail.
+- **Stop is idempotent.** Stopping a run that has already ended returns 200 with the run as it
+  ended. A double click, or a Stop that lands just as the run completes, is not an error.
+- pytest reports the end of the run a moment before its process exits. **Start** right after a
+  run completes waits for that exit, instead of failing with "still executing".
+- Only the environment's recorded URL and an allow-listed marker are put on the command line.
+  `ArgumentList` passes each value as-is, so nothing is shell-parsed.
+
+### Real-time: SignalR hub `/hubs/runs`
+
+| Direction | Message | Purpose |
+|---|---|---|
+| client → server | `WatchRuns()` | Receive every run's summary changes (runs list, dashboard). |
+| client → server | `WatchRun(runId)` / `UnwatchRun(runId)` | Receive one run's scenario results and console output. |
+| server → client | `runChanged(run)` | The run's full summary: status, reason, live totals. |
+| server → client | `resultChanged(result)` | One scenario's full state: `Queued → Running → Finished`, outcome, evidence. |
+| server → client | `console({runId, line})` | One line of pytest's console output, in order. Also saved to `artifacts/{runId}/console.log`. |
+
+The real-time design:
+- **The database first, then the broadcast.** A message is sent only after its change is saved.
+  Whatever a client sees can always be reloaded.
+- **Full state, never deltas.** Every message carries the whole run or result. A client applies
+  it by id, and never moves a result backwards (`Finished` is never replaced by `Running`). So
+  duplicate or late messages are harmless.
+- **Reconnect.** After a reconnect the client re-joins its groups and reloads the run over REST
+  (`GET /api/runs/{id}`). Results that finished while it was disconnected come from that
+  snapshot, and later ones come live.
+- **Live, not replayed.** Each message is sent the moment pytest reports the event (section 4).
+  The test of step 4 measured results arriving spread across the whole run.

@@ -9,7 +9,7 @@ namespace TestPlatform.Api.Services;
 /// and SHA-256 in SQLite. Files are written once (never overwritten), set read-only, and their
 /// hash is checked again on every read, so a changed file is detected, not served silently.
 /// </summary>
-public class EvidenceStore(PlatformDbContext db, IConfiguration config, IWebHostEnvironment host, TimeProvider clock)
+public class EvidenceStore(PlatformDbContext db, ArtifactPaths paths, TimeProvider clock)
 {
     public const long MaxBytes = 20 * 1024 * 1024;
 
@@ -22,14 +22,7 @@ public class EvidenceStore(PlatformDbContext db, IConfiguration config, IWebHost
         ["application/json"] = ".json",
     };
 
-    public string Root
-    {
-        get
-        {
-            var path = config["Storage:ArtifactsPath"] ?? "artifacts";
-            return Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(host.ContentRootPath, path));
-        }
-    }
+    private string Root => paths.Root;
 
     public async Task<Evidence> SaveAsync(int resultId, EvidenceKind kind, string contentType, Stream content)
     {

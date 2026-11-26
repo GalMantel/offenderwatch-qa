@@ -62,6 +62,17 @@ public class FinishRunRequest
 {
     /// <summary>Completed, Stopped or Aborted.</summary>
     [Required] public RunStatus? Status { get; set; }
+    /// <summary>Optional explanation, e.g. why the runner aborted.</summary>
+    [StringLength(500)] public string? Reason { get; set; }
+}
+
+/// <summary>Start the suite from the platform (TM-02).</summary>
+public class LaunchRunRequest
+{
+    /// <summary>Environment to run against. Omit to use the default environment.</summary>
+    public int? EnvironmentId { get; set; }
+    /// <summary>Optional pytest marker to run only one layer: "api" or "ui". Omit for the full suite.</summary>
+    [StringLength(20)] public string? Marker { get; set; }
 }
 
 // ---- Read models --------------------------------------------------------------------
@@ -70,7 +81,7 @@ public record RunTotals(int Total, int Passed, int Failed, int ExpectedFailed, i
 
 public record RunSummaryDto(
     int Id, int EnvironmentId, string EnvironmentName, string BaseUrl,
-    RunStatus Status, RunTrigger Trigger, string? Runner,
+    RunStatus Status, string? StatusReason, RunTrigger Trigger, string? Runner,
     DateTime CreatedAt, DateTime? StartedAt, DateTime? FinishedAt, double? DurationMs,
     RunTotals Totals);
 

@@ -38,6 +38,8 @@ public class Run
     public required string EnvironmentName { get; set; }
     public required string BaseUrl { get; set; }
     public RunStatus Status { get; set; }
+    /// <summary>Why a run ended the way it did, e.g. "Stopped by user" or "pytest exited with code 3".</summary>
+    public string? StatusReason { get; set; }
     public RunTrigger Trigger { get; set; }
     /// <summary>Which runner reported the run, e.g. "pytest". Keeps the contract runner-agnostic.</summary>
     public string? Runner { get; set; }
