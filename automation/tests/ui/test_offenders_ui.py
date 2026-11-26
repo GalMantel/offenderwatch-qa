@@ -6,6 +6,7 @@ import pytest
 from playwright.sync_api import expect
 
 from api.client import valid_location, valid_offender
+from checks import require
 from pages.offenders_page import OffendersPage
 
 pytestmark = pytest.mark.ui
@@ -49,7 +50,7 @@ def test_latest_reading_shows_valid_point(ui, api, ui_offender):
 
 # ---------- Known bugs (xfail) ----------
 
-@pytest.mark.xfail(reason="BUG-01: pager shows fewer pages than ceil(total/5)")
+@pytest.mark.xfail(reason="BUG-01: pager shows fewer pages than ceil(total/5)", raises=AssertionError)
 def test_pager_reaches_every_page(ui, api, cleanup):
     """TC-01 | FR-01"""
     # BUG-01 only shows when total is NOT a multiple of 5 (floor == ceil otherwise),
@@ -63,7 +64,7 @@ def test_pager_reaches_every_page(ui, api, cleanup):
     assert ui.count_pages() == math.ceil(total / 5)
 
 
-@pytest.mark.xfail(reason="BUG-02: search is case-sensitive")
+@pytest.mark.xfail(reason="BUG-02: search is case-sensitive", raises=AssertionError)
 def test_search_lowercase_finds_offender(ui, ui_offender):
     """TC-04 | FR-02"""
     # The "Ui..." offender sorts late, so it is NOT on page 1: it can only be
@@ -72,7 +73,7 @@ def test_search_lowercase_finds_offender(ui, ui_offender):
     expect(ui.offender_cell(ui_offender["lastName"], ui_offender["firstName"])).to_be_visible(timeout=3000)
 
 
-@pytest.mark.xfail(reason="BUG-03: UI displays dates one month earlier")
+@pytest.mark.xfail(reason="BUG-03: UI displays dates one month earlier", raises=AssertionError)
 def test_date_of_birth_displayed_as_stored(ui, ui_offender):
     """TC-10 | FR-06  (stored DOB is 1990-03-15)"""
     ui.search(ui_offender["lastName"])
@@ -80,7 +81,7 @@ def test_date_of_birth_displayed_as_stored(ui, ui_offender):
     expect(row).to_contain_text("15/03/1990", timeout=3000)
 
 
-@pytest.mark.xfail(reason="BUG-12: Latest reading shows the oldest point")
+@pytest.mark.xfail(reason="BUG-12: Latest reading shows the oldest point", raises=AssertionError)
 def test_latest_reading_shows_newest_point(ui, api):
     """TC-34 | FR-09"""
     trail = api.get_trail(1).json()
@@ -90,7 +91,7 @@ def test_latest_reading_shows_newest_point(ui, api):
     expect(ui.battery_reading(newest["batteryPct"])).to_be_visible(timeout=3000)
 
 
-@pytest.mark.xfail(reason="BUG-09: editing an offender resets risk level to Low")
+@pytest.mark.xfail(reason="BUG-09: editing an offender resets risk level to Low", raises=AssertionError)
 def test_edit_keeps_unchanged_risk_level(ui, api, ui_offender):
     """TC-28 | FR-04"""
     ui.search(ui_offender["lastName"])
@@ -100,10 +101,11 @@ def test_edit_keeps_unchanged_risk_level(ui, api, ui_offender):
     assert saved["riskLevel"] == "High"
 
 
-@pytest.mark.xfail(reason="BUG-15: page crashes when a point has signal > 5")
+@pytest.mark.xfail(reason="BUG-15: page crashes when a point has signal > 5", raises=AssertionError)
 def test_offender_page_survives_bad_signal(ui, api, ui_offender):
     """TC-44 | FR-07, FR-09"""
-    api.add_location(ui_offender["id"], valid_location(signal=6, batteryPct=77))
+    added = api.add_location(ui_offender["id"], valid_location(signal=6, batteryPct=77))
+    require(added.status_code == 201, f"add location returned {added.status_code}")
     errors = []
     ui.page.on("pageerror", lambda e: errors.append(str(e)))  # catch the JS crash itself
     ui.search(ui_offender["lastName"])

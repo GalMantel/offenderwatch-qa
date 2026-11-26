@@ -9,11 +9,11 @@ TC-07,Search by full national ID,FR-02,Seed data,"Search ""205432198""",Noa Amar
 TC-08,Search by partial national ID,FR-02,Seed data,"Search ""5432""",Noa Amar shown,Medium,UI,Passed,
 TC-09,Search with no match,FR-02,Seed data,"Search ""xyz""","0 results, clear empty message",Low,Negative,Passed,
 TC-10,Date of birth displayed in UI matches stored value (DD/MM/YYYY),FR-06,Offender created with DOB 15/03/1990 (id 185),1. Create offender with DOB 15/03/1990; 2. Check DOB in offender list; 3. Call GET /api/offenders/185 and compare,"UI shows 15/03/1990, same as API value 1990-03-15",High,UI/Data,Failed,BUG-03
-TC-11,Create rejected when first name is empty,FR-03,None,Open Add offender; leave first name empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Passed,
-TC-12,Create rejected when last name is empty,"FR-03, API-03",None,Open Add offender; leave last name empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Failed,BUG-04
-TC-13,Create rejected when national ID is empty,"FR-03, API-03",None,Open Add offender; leave national ID empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Failed,BUG-04
-TC-14,Create rejected for duplicate national ID,"FR-03, API-03",Noa Amar exists with ID 205432198,Create offender with national ID 205432198,Already exists error; not saved,High,Negative,Failed,BUG-05
-TC-15,Create rejected for future date of birth,"FR-03, API-03",None,Create offender with DOB 01/06/2027,Error shown; not saved,Medium,Negative,Failed,BUG-06
+TC-11,Create rejected when first name is empty,"FR-03, API-03",None,"UI: Open Add offender; leave first name empty; fill others validly; save. API: POST /api/offenders with firstName """" → check status","UI: error shown, not saved. API: 400 with error message. Count unchanged.",High,UI/API-Negative,Passed,
+TC-12,Create rejected when last name is empty,FR-03,None,Open Add offender; leave last name empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Failed,BUG-04
+TC-13,Create rejected when national ID is empty,FR-03,None,Open Add offender; leave national ID empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Failed,BUG-04
+TC-14,Create rejected for duplicate national ID,FR-03,Noa Amar exists with ID 205432198,Create offender with national ID 205432198,Already exists error; not saved,High,Negative,Failed,BUG-05
+TC-15,Create rejected for future date of birth,FR-03,None,Create offender with DOB 01/06/2027,Error shown; not saved,Medium,Negative,Failed,BUG-06
 TC-16,Create rejected when first name is only spaces,FR-03,None,"Enter ""   "" as first name; fill others validly; save",Error shown; not saved,Medium,Negative,Passed,
 TC-17,Create valid offender saves all fields,FR-03,None,"Create QA Valid, ID 900000008, DOB 15/03/1990, Medium, Active; open record",Saved; all fields match input; count +1,High,UI,Failed,BUG-03
 TC-18,API: create valid offender returns 201,API-02,None,POST /api/offenders with valid payload,"201 Created, body contains new id",High,API,Passed,
@@ -26,7 +26,7 @@ TC-24,API: trail of unknown offender returns 404,API-02,Id 999999 does not exist
 TC-25,API: delete offender returns 204,"API-02, FR-05",Offender created by test,DELETE /api/offenders/{id},204 No Content,High,API,Passed,
 TC-26,Edit risk level only; change is saved and other fields unchanged,FR-04,"Offender id 194 exists (Edit Test, Low, Active, DOB 1985-04-10)",1. Edit offender; 2. Change only Risk level Low→High; 3. Save; 4. GET /api/offenders/194,riskLevel = High; all other fields identical to before,High,UI/API,Failed,BUG-09
 TC-27,"Edit first name, DOB and status; changes are saved",FR-04,Offender id 194 exists,"Edit first name→Edit2, DOB→20/07/1986, status→Inactive; save; GET /api/offenders/194",All 3 fields updated as entered,High,UI/API,Passed,
-TC-28,Unchanged fields keep their values after edit,"FR-04, API-03",Offender id 194 with riskLevel High,Edit other fields only (not risk level); save; GET /api/offenders/194,riskLevel still High,High,UI/API,Failed,BUG-09
+TC-28,Unchanged fields keep their values after edit,FR-04,Offender id 194 with riskLevel High,Edit other fields only (not risk level); save; GET /api/offenders/194,riskLevel still High,High,UI/API,Failed,BUG-09
 TC-29,Cancel on delete confirmation keeps the offender,FR-05,Offender exists,Click Delete; click Cancel,Offender still in list,Medium,UI,Passed,
 TC-30,Delete removes offender and all its trail points,"FR-05, API-05","Offender id 194 with 2 points (217, 218)",Delete offender; GET /api/offenders/194/trail; GET /api/stats,Offender gone; trail 404; points count -2,High,UI/API/Data,Failed,BUG-10
 TC-31,Stats update after adding location points,"FR-11, API-05",Stats baseline 216 points,Add 2 points via UI; check top bar and /api/stats,Points count +2 (218) in both,Medium,UI/API,Passed,
@@ -45,3 +45,4 @@ TC-43,UI: add-location form rejects invalid values,FR-10,Offender UI Loc (id 198
 TC-44,Offender page handles out-of-range reading without crashing,"FR-07, FR-08, FR-09",Offender with a point where signal = 6 (id 198),Select the offender in the list; check Console,"Map, trail and latest reading displayed; no JS error",High,UI/Negative,Failed,BUG-15
 TC-45,Stats offenders/active counts match real data,"FR-11, API-05",Any state,GET /api/stats; count offenders and Active from GET /api/offenders,totalOffenders and activeOffenders equal real counts,High,API/Data,Passed,
 TC-46,Stats trail-points count matches points of existing offenders,"FR-11, API-05",Offenders have been deleted,GET /api/stats; sum trail lengths of all existing offenders,totalLocationPoints equals sum (151),High,API/Data,Failed,BUG-10
+TC-47,Stats offender count updates after create,"FR-11, API-05",Any state,GET /api/stats; POST /api/offenders with a valid payload; GET /api/stats again,totalOffenders increased by exactly 1,Medium,API/Data,Passed,

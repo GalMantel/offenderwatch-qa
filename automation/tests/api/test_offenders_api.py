@@ -4,6 +4,7 @@ from datetime import date, timedelta
 import pytest
 
 from api.client import valid_location, valid_offender
+from checks import require
 
 pytestmark = pytest.mark.api
 
@@ -35,17 +36,39 @@ def test_delete_offender_returns_204(api, new_offender):
     assert response.status_code == 204
 
 
-def test_stats_offender_count_updates_after_create(api, cleanup):
+def all_offenders(api, page_size=100):
+    """Every offender, read page by page. Stops on an empty page instead of trusting
+    totalPages, which is wrong because of BUG-01."""
+    offenders, page = [], 1
+    while True:
+        items = api.list_offenders(page=page, page_size=page_size).json()["items"]
+        if not items:
+            return offenders
+        offenders += items
+        page += 1
+
+
+def test_stats_offender_counts_match_real_data(api):
     """TC-45 | FR-11, API-05"""
+    offenders = all_offenders(api)
+    stats = api.get_stats().json()
+    assert stats["totalOffenders"] == len(offenders)
+    assert stats["activeOffenders"] == sum(o["status"] == "Active" for o in offenders)
+
+
+def test_stats_offender_count_updates_after_create(api, cleanup):
+    """TC-47 | FR-11, API-05"""
     before = api.get_stats().json()["totalOffenders"]
-    remember(api.create_offender(valid_offender()), cleanup)
+    response = api.create_offender(valid_offender())
+    remember(response, cleanup)
+    require(response.status_code == 201, f"create returned {response.status_code}")
     after = api.get_stats().json()["totalOffenders"]
     assert after == before + 1
 
 
 # ---------- Tests that FAIL because of known bugs (xfail) ----------
 
-@pytest.mark.xfail(reason="BUG-01: totalPages is rounded down instead of up")
+@pytest.mark.xfail(reason="BUG-01: totalPages is rounded down instead of up", raises=AssertionError)
 def test_total_pages_is_ceiling_of_total(api):
     """TC-01 | FR-01, API-01"""
     total = api.list_offenders().json()["total"]
@@ -54,14 +77,14 @@ def test_total_pages_is_ceiling_of_total(api):
     assert body["totalPages"] == math.ceil(total / page_size)
 
 
-@pytest.mark.xfail(reason="BUG-02: search is case-sensitive")
+@pytest.mark.xfail(reason="BUG-02: search is case-sensitive", raises=AssertionError)
 def test_search_is_case_insensitive(api):
     """TC-04 | FR-02, API-01"""
     body = api.list_offenders(search="amar").json()
     assert any(o["lastName"] == "Amar" for o in body["items"])
 
 
-@pytest.mark.xfail(reason="BUG-04: required last name not enforced")
+@pytest.mark.xfail(reason="BUG-04: required last name not enforced", raises=AssertionError)
 def test_missing_last_name_returns_400(api, cleanup):
     """TC-19 | FR-03, API-03"""
     response = api.create_offender(valid_offender(lastName=""))
@@ -69,7 +92,7 @@ def test_missing_last_name_returns_400(api, cleanup):
     assert response.status_code == 400
 
 
-@pytest.mark.xfail(reason="BUG-05: duplicate national ID accepted")
+@pytest.mark.xfail(reason="BUG-05: duplicate national ID accepted", raises=AssertionError)
 def test_duplicate_national_id_returns_400(api, new_offender, cleanup):
     """TC-20 | FR-03, API-03"""
     response = api.create_offender(valid_offender(nationalId=new_offender["nationalId"]))
@@ -77,7 +100,7 @@ def test_duplicate_national_id_returns_400(api, new_offender, cleanup):
     assert response.status_code == 400
 
 
-@pytest.mark.xfail(reason="BUG-06: future date of birth accepted")
+@pytest.mark.xfail(reason="BUG-06: future date of birth accepted", raises=AssertionError)
 def test_future_date_of_birth_returns_400(api, cleanup):
     """TC-21 | FR-03, API-03"""
     next_year = (date.today() + timedelta(days=365)).isoformat()  # always in the future, whenever the test runs
@@ -86,7 +109,7 @@ def test_future_date_of_birth_returns_400(api, cleanup):
     assert response.status_code == 400
 
 
-@pytest.mark.xfail(reason="BUG-07: invalid riskLevel/status values accepted")
+@pytest.mark.xfail(reason="BUG-07: invalid riskLevel/status values accepted", raises=AssertionError)
 @pytest.mark.parametrize("field, value", [
     ("riskLevel", "Extreme"),   # allowed: Low / Medium / High
     ("status", "Sleeping"),     # allowed: Active / Inactive
@@ -98,13 +121,13 @@ def test_invalid_enum_value_returns_400(api, cleanup, field, value):
     assert response.status_code == 400
 
 
-@pytest.mark.xfail(reason="BUG-08: unknown offender returns 200 instead of 404")
+@pytest.mark.xfail(reason="BUG-08: unknown offender returns 200 instead of 404", raises=AssertionError)
 def test_unknown_offender_returns_404(api):
     """TC-23 | API-02"""
     assert api.get_offender(999999).status_code == 404
 
 
-@pytest.mark.xfail(reason="BUG-11: trail is ordered by id, not by timestamp")
+@pytest.mark.xfail(reason="BUG-11: trail is ordered by id, not by timestamp", raises=AssertionError)
 def test_trail_is_chronological(api):
     """TC-32 | API-04, FR-07"""
     trail = api.get_trail(DAVID_COHEN_ID).json()
@@ -112,16 +135,24 @@ def test_trail_is_chronological(api):
     assert timestamps == sorted(timestamps)
 
 
-@pytest.mark.xfail(reason="BUG-10: deleting an offender leaves its trail points")
+@pytest.mark.xfail(reason="BUG-10: deleting an offender leaves its trail points", raises=AssertionError)
 def test_delete_offender_removes_trail(api, new_offender):
     """TC-30 | FR-05, API-05"""
-    api.add_location(new_offender["id"], valid_location())
-    api.delete_offender(new_offender["id"])
+    added = api.add_location(new_offender["id"], valid_location())
+    require(added.status_code == 201, f"add location returned {added.status_code}")
+    points_before = api.get_stats().json()["totalLocationPoints"]
+    deleted = api.delete_offender(new_offender["id"])
+    require(deleted.status_code == 204, f"delete returned {deleted.status_code}")
+
+    # FR-11 / API-05: the deleted offender's point must leave the stored total.
+    assert api.get_stats().json()["totalLocationPoints"] == points_before - 1
+    # FR-05: no trail data left. A 200 [] is accepted here on purpose: answering 200
+    # instead of 404 for an unknown offender is BUG-08, covered by its own test.
     response = api.get_trail(new_offender["id"])
     assert response.status_code == 404 or response.json() == []
 
 
-@pytest.mark.xfail(reason="BUG-13: location values are not validated")
+@pytest.mark.xfail(reason="BUG-13: location values are not validated", raises=AssertionError)
 @pytest.mark.parametrize("field, value", [
     ("lat", 91),
     ("speedKmh", -1),

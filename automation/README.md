@@ -76,7 +76,19 @@ failure caused by a documented bug is reported separately from a new problem.
 | **FAILED** | A failure **nobody expected**: a regression, a new defect, or a broken test. | Investigate. This is the result that matters. |
 | **XPASS(strict)** → shown as FAILED | A known-bug test **passed**. Either the bug was fixed, or the test no longer reproduces it. | Retest the bug. If it is fixed, close the bug and remove the `xfail` mark. |
 
-**Healthy baseline today:** `6 passed, 20 xfailed`, with no FAILED.
+**Healthy baseline today:** `7 passed, 20 xfailed`, with no FAILED.
+
+### Why every `xfail` has `raises=AssertionError`
+
+A known-bug test counts as XFAIL **only if it fails on its `assert`** (or a Playwright `expect`,
+which also raises `AssertionError`). Anything else is reported as a real FAILED: an unreachable
+environment (`ConnectionError`), a changed response (`KeyError`), a click that times out
+(`TimeoutError`). Without this, a run against a broken environment would look exactly like a
+healthy baseline of known bugs.
+
+Steps that only *prepare* the test (create an offender, add a point, delete it) are checked with
+`require()` from `checks.py`, not `assert`. It calls `pytest.fail`, so a broken setup step is
+reported as FAILED and is never mistaken for the bug under test.
 
 ### Why `xfail_strict = true`
 
@@ -110,7 +122,9 @@ pytest --runxfail -q --tb=line --base-url <url>
 
 Each failure line must show the bug's symptom (for example `assert 201 == 400` for missing
 validation, or `assert 'Low' == 'High'` for the risk-level reset), not a `TimeoutError` or
-`KeyError`. This check found two tests that were xfailing for the wrong reason:
+`KeyError`. Since `raises=AssertionError` was added, such errors already show as FAILED on every
+run; this check remains useful to confirm that each failing assertion shows the bug's symptom.
+Before that, it found two tests that were xfailing for the wrong reason:
 - A click timed out because the target offender had moved off page 1.
 - An API read ran before the UI's save request had finished.
 
@@ -135,7 +149,7 @@ Each row is one `xfail` test. Test case IDs refer to the test case suite (Part 1
 | BUG-07 | Medium | `test_invalid_enum_value_returns_400` ×2 (riskLevel "Extreme", status "Sleeping") | API | TC-22 | FR-03, API-03 | `assert 201 == 400` |
 | BUG-08 | Medium | `test_unknown_offender_returns_404` | API | TC-23 | API-02 | `assert 200 == 404` |
 | BUG-09 | Critical | `test_edit_keeps_unchanged_risk_level` | UI | TC-28 | FR-04 | `assert 'Low' == 'High'` |
-| BUG-10 | High | `test_delete_offender_removes_trail` | API | TC-30 | FR-05, API-05 | trail points still returned after delete |
+| BUG-10 | High | `test_delete_offender_removes_trail` | API | TC-30 | FR-05, API-05 | `assert 498 == (498 - 1)`: stored point total unchanged after delete |
 | BUG-11 | High | `test_trail_is_chronological` | API | TC-32 | API-04, FR-07 | timestamps not in ascending order |
 | BUG-12 | High | `test_latest_reading_shows_newest_point` | UI | TC-34 | FR-09 | newest point's battery not shown |
 | BUG-13 | High | `test_invalid_location_returns_400` ×4 (lat 91, speed −1, battery 101, signal 6) | API | TC-38..41 | FR-10, API-03 | `assert 201 == 400` |
@@ -230,6 +244,7 @@ automation/
 │   ├── conftest.py          # fixtures: api, cleanup, new_offender
 │   ├── api/                 # API tests (marker: api)
 │   └── ui/                  # UI tests (marker: ui)
+├── checks.py                # require(): precondition checks that are never mistaken for a known bug
 ├── conftest.py              # loads platform_reporter (inactive unless PLATFORM_URL is set)
 ├── platform_reporter.py     # pytest plugin: live reporting into the Part 5 platform
 ├── docs/                    # test_cases.csv, bugs.csv: dashboard inputs
