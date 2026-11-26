@@ -442,3 +442,31 @@ gone, because the suite's fixtures delete their own data. The location points ar
 6. **One test's history:** *History of this test →*, which shows when it changed state and why
    (run #2 regression: the deliberate change; run #3 recovery: restored; shared base: changed
    seed data).
+
+## 12. Bonus work
+
+| Bonus | How to see it working |
+|---|---|
+| **B-06 Platform self-tests** | `cd platform; dotnet test`: 52 xUnit tests, about 10 s, no network, no real application. |
+
+### B-06: platform self-tests (`server/TestPlatform.Api.Tests`)
+
+| File | What it proves |
+|---|---|
+| `HistoryAnalyzerTests` | **TM-04 transition logic:** every outcome's state. Regression, recovery, known bug appeared, bug fixed. The BUG-15 pattern (xfail → XPASS → xfail) is a regression and then a recovery. Skipped and not-run results neither cause nor hide a transition. The streak gives the right "failing since" and "last passed". |
+| `SeedDataGuardTests` | **TM-06 clean-up guard:** the delete client refuses seeded ids 1, 3, 11, and anything that is not an id, **without sending any request**. The clean-up blocks seeded records and contacts the application about nothing it did not register. It deletes leftovers (204), reports already-gone ones (404) and BUG-10 points, and uses the URL the run actually tested. It is refused during a run, and a failed delete is retried next time. |
+| `VerdictRulesTests` | **TM-07:** GO / NO-GO for each rule. A stopped run, an unexpected failure, a known bug against its requirement, and open Critical/High defects (only "Closed" counts) each give NO-GO. Medium defects do not. The register and the automation are cross-checked. |
+| `AppendOnlyTests` | **TM-05:** a run cannot be deleted, a finished result cannot be rewritten, evidence cannot be changed or deleted, but a running result may still finish. Even raw SQL cannot delete an environment that has runs (foreign key `RESTRICT`). Also: totals count `UnexpectedPass` as a failure and keep known bugs apart. |
+
+How the tests are built:
+- The database tests use **in-memory SQLite built with the real EF Core migrations**, so every
+  test run also proves the schema can be created from scratch.
+- The application under test is replaced by a **fake HTTP handler that records every
+  request**, so "never deleted" is proven as "no request was sent".
+
+**Do the tests catch real breakage?** Two deliberate mutations were made, then reverted:
+- disabling the seeded-id check in `TargetAppClient` made the 3 seed-id tests fail;
+- narrowing the regression rule made the BUG-15 test fail.
+
+With the client's seed check disabled, the clean-up test still held, because the clean-up
+checks protected ids itself first. That is the two independent layers of protection working.
