@@ -1,0 +1,49 @@
+{
+  "final": {
+    "phase": "setup",
+    "at": "2026-11-26T11:16:53.942+00:00",
+    "elapsedMs": 142.8,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+      "body": "{\"firstName\": \"QA\", \"lastName\": \"Uishcdsl\", \"nationalId\": \"212004164\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"High\", \"status\": \"Active\"}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":807,\"firstName\":\"QA\",\"lastName\":\"Uishcdsl\",\"nationalId\":\"212004164\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"High\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:16:53.8593627Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T11:16:53.942+00:00",
+      "elapsedMs": 142.8,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Uishcdsl\", \"nationalId\": \"212004164\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"High\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":807,\"firstName\":\"QA\",\"lastName\":\"Uishcdsl\",\"nationalId\":\"212004164\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"High\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:16:53.8593627Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T11:16:57.217+00:00",
+      "elapsedMs": 151.0,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/807",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+=== tests/ui/test_offenders_ui.py::test_latest_reading_shows_valid_point[chromium]
+started 2026-11-26T11:15:11.687+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (817.3 ms)
+setup: passed in 2.409 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/779/locations -> 201 (97.9 ms)
+call: passed in 0.531 s
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/779 -> 204 (83.0 ms)
+teardown: passed in 0.091 s
+finished 2026-11-26T11:15:14.780+00:00: Passed

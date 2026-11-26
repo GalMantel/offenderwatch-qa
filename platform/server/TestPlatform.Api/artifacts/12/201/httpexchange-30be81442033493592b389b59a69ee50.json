@@ -1,0 +1,49 @@
+{
+  "final": {
+    "phase": "setup",
+    "at": "2026-11-26T11:13:41.029+00:00",
+    "elapsedMs": 115.6,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+      "body": "{\"firstName\": \"QA\", \"lastName\": \"Uingzwiz\", \"nationalId\": \"278169668\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"High\", \"status\": \"Active\"}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":764,\"firstName\":\"QA\",\"lastName\":\"Uingzwiz\",\"nationalId\":\"278169668\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"High\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:13:40.9693347Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T11:13:41.029+00:00",
+      "elapsedMs": 115.6,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Uingzwiz\", \"nationalId\": \"278169668\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"High\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":764,\"firstName\":\"QA\",\"lastName\":\"Uingzwiz\",\"nationalId\":\"278169668\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"High\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:13:40.9693347Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T11:13:44.298+00:00",
+      "elapsedMs": 162.2,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/764",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

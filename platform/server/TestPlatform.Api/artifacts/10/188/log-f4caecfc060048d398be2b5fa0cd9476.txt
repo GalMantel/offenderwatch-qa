@@ -1,0 +1,36 @@
+=== tests/ui/test_offenders_ui.py::test_offender_page_survives_bad_signal[chromium]
+started 2026-11-26T11:12:28.593+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (105.9 ms)
+setup: passed in 1.580 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/754/locations -> 201 (81.4 ms)
+call: xfailed (known bug: BUG-15: page crashes when a point has signal > 5) in 5.405 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x000001FE05DD0AF0>
+api = <api.client.OffenderApi object at 0x000001FE05CFF620>
+ui_offender = {'id': 754, 'firstName': 'QA', 'lastName': 'Uintmkzc', 'nationalId': '313297241', ...}
+
+    @pytest.mark.xfail(reason="BUG-15: page crashes when a point has signal > 5")
+    def test_offender_page_survives_bad_signal(ui, api, ui_offender):
+        """TC-44 | FR-07, FR-09"""
+        api.add_location(ui_offender["id"], valid_location(signal=6, batteryPct=77))
+        errors = []
+        ui.page.on("pageerror", lambda e: errors.append(str(e)))  # catch the JS crash itself
+        ui.search(ui_offender["lastName"])
+        ui.select_offender(ui_offender["lastName"], ui_offender["firstName"])
+        # The "Latest reading" heading renders BEFORE the trail arrives, so it proves nothing.
+        # Wait for the point's own data: it only appears if the page rendered the point without crashing.
+>       expect(ui.battery_reading(77)).to_be_visible(timeout=5000)
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" get_by_text("77% battery", exact=True) with timeout 5000ms
+E         - waiting for get_by_text("77% battery", exact=True)
+
+tests\ui\test_offenders_ui.py:112: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/754 -> 204 (82.9 ms)
+teardown: passed in 0.206 s
+finished 2026-11-26T11:12:35.830+00:00: ExpectedFail (BUG-15)

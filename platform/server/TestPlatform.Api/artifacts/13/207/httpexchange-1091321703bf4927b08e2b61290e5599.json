@@ -1,0 +1,64 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T11:14:04.988+00:00",
+    "elapsedMs": 104.6,
+    "request": {
+      "method": "POST",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+      "body": "{\"firstName\": \"QA\", \"lastName\": \"Uilosmau\", \"nationalId\": \"208910416\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":768,\"firstName\":\"QA\",\"lastName\":\"Uilosmau\",\"nationalId\":\"208910416\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:14:04.9374162Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "call",
+      "at": "2026-11-26T11:14:04.882+00:00",
+      "elapsedMs": 108.6,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders?page=1&pageSize=5",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"items\":[{\"id\":188,\"firstName\":\"API\",\"lastName\":\"\",\"nationalId\":\"808122775\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-25T10:09:28.6058400Z\"},{\"id\":182,\"firstName\":\"11\",\"lastName\":\"11\",\"nationalId\":\"11111\",\"dateOfBirth\":\"2026-12-26\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-25T09:10:21.1492557Z\"},{\"id\":183,\"firstName\":\"22\",\"lastName\":\"22\",\"nationalId\":\"22\",\"dateOfBirth\":\"2026-11-25\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-25T09:11:40.7579510Z\"},{\"id\":10,\"firstName\":\"Noa\",\"lastName\":\"Amar\",\"nationalId\":\"205432198\",\"dateOfBirth\":\"1998-02-06\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-06-10T17:15:00.000Z\"},{\"id\":6,\"firstName\":\"Dana\",\"lastName\":\"Azulay\",\"nationalId\":\"207654321\",\"dateOfBirth\":\"1995-05-09\",\"riskLevel\":\"Low\",\"status\":\"Inactive\",\"createdAt\":\"2026-06-06T13:15:00.000Z\"}],\"total\":25,\"page\":1,\"pageSize\":5,\"totalPages\":5}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T11:14:04.988+00:00",
+      "elapsedMs": 104.6,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Uilosmau\", \"nationalId\": \"208910416\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"Medium\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":768,\"firstName\":\"QA\",\"lastName\":\"Uilosmau\",\"nationalId\":\"208910416\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Medium\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:14:04.9374162Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T11:14:06.177+00:00",
+      "elapsedMs": 87.5,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/768",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

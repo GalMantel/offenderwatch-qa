@@ -1,0 +1,64 @@
+{
+  "final": {
+    "phase": "call",
+    "at": "2026-11-26T11:11:53.251+00:00",
+    "elapsedMs": 69.3,
+    "request": {
+      "method": "GET",
+      "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/747",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": "{\"id\":747,\"firstName\":\"Edited\",\"lastName\":\"Uiikxzgg\",\"nationalId\":\"819836922\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:11:52.5435565Z\"}"
+    }
+  },
+  "exchanges": [
+    {
+      "phase": "setup",
+      "at": "2026-11-26T11:11:52.582+00:00",
+      "elapsedMs": 100.5,
+      "request": {
+        "method": "POST",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders",
+        "body": "{\"firstName\": \"QA\", \"lastName\": \"Uiikxzgg\", \"nationalId\": \"819836922\", \"dateOfBirth\": \"1990-03-15\", \"riskLevel\": \"High\", \"status\": \"Active\"}"
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":747,\"firstName\":\"QA\",\"lastName\":\"Uiikxzgg\",\"nationalId\":\"819836922\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"High\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:11:52.5435565Z\"}"
+      }
+    },
+    {
+      "phase": "call",
+      "at": "2026-11-26T11:11:53.251+00:00",
+      "elapsedMs": 69.3,
+      "request": {
+        "method": "GET",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/747",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"id\":747,\"firstName\":\"Edited\",\"lastName\":\"Uiikxzgg\",\"nationalId\":\"819836922\",\"dateOfBirth\":\"1990-03-15\",\"riskLevel\":\"Low\",\"status\":\"Active\",\"createdAt\":\"2026-11-26T11:11:52.5435565Z\"}"
+      }
+    },
+    {
+      "phase": "teardown",
+      "at": "2026-11-26T11:11:53.503+00:00",
+      "elapsedMs": 165.5,
+      "request": {
+        "method": "DELETE",
+        "url": "https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/747",
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "contentType": null,
+        "body": ""
+      }
+    }
+  ]
+}

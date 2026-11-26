@@ -1,0 +1,31 @@
+=== tests/api/test_offenders_api.py::test_trail_is_chronological
+started 2026-11-26T11:16:41.296+00:00
+--- setup ---
+setup: passed in 0.000 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/1/trail -> 200 (115.0 ms)
+call: xfailed (known bug: BUG-11: trail is ordered by id, not by timestamp) in 0.116 s
+[failure]
+api = <api.client.OffenderApi object at 0x000001A5C7CF4440>
+
+    @pytest.mark.xfail(reason="BUG-11: trail is ordered by id, not by timestamp")
+    def test_trail_is_chronological(api):
+        """TC-32 | API-04, FR-07"""
+        trail = api.get_trail(DAVID_COHEN_ID).json()
+        timestamps = [point["timestamp"] for point in trail]
+>       assert timestamps == sorted(timestamps)
+E       AssertionError: assert ['2026-08-09T...00.000Z', ...] == ['2026-08-09T...00.000Z', ...]
+E         
+E         At index 0 diff: '2026-08-09T11:29:00.000Z' != '2026-08-09T06:00:00.000Z'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         +     '2026-08-09T11:29:00.000Z',
+E         +     '2026-08-09T07:10:00.000Z',...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\api\test_offenders_api.py:112: AssertionError
+--- teardown ---
+teardown: passed in 0.000 s
+finished 2026-11-26T11:16:41.428+00:00: ExpectedFail (BUG-11)

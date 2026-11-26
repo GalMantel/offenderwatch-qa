@@ -1,0 +1,35 @@
+=== tests/ui/test_offenders_ui.py::test_pager_reaches_every_page[chromium]
+started 2026-11-26T11:15:14.880+00:00
+--- setup ---
+setup: passed in 1.559 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders?page=1&pageSize=5 -> 200 (103.5 ms)
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (98.4 ms)
+call: xfailed (known bug: BUG-01: pager shows fewer pages than ceil(total/5)) in 1.171 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x0000026C9D627890>
+api = <api.client.OffenderApi object at 0x0000026C9D59F620>, cleanup = [780]
+
+    @pytest.mark.xfail(reason="BUG-01: pager shows fewer pages than ceil(total/5)")
+    def test_pager_reaches_every_page(ui, api, cleanup):
+        """TC-01 | FR-01"""
+        # BUG-01 only shows when total is NOT a multiple of 5 (floor == ceil otherwise),
+        # so add offenders until there is a partial last page.
+        total = api.list_offenders().json()["total"]
+        while total % 5 == 0:
+            created = api.create_offender(valid_offender(lastName=unique_last_name())).json()
+            cleanup.append(created["id"])
+            total += 1
+        ui.open()  # reload so the UI sees the new total
+>       assert ui.count_pages() == math.ceil(total / 5)
+E       assert 5 == 6
+E        +  where 5 = count_pages()
+E        +    where count_pages = <pages.offenders_page.OffendersPage object at 0x0000026C9D627890>.count_pages
+E        +  and   6 = <built-in function ceil>((26 / 5))
+E        +    where <built-in function ceil> = math.ceil
+
+tests\ui\test_offenders_ui.py:62: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/780 -> 204 (104.1 ms)
+teardown: passed in 0.115 s
+finished 2026-11-26T11:15:17.903+00:00: ExpectedFail (BUG-01)

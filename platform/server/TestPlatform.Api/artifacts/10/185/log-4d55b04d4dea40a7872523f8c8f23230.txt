@@ -1,0 +1,41 @@
+=== tests/ui/test_offenders_ui.py::test_date_of_birth_displayed_as_stored[chromium]
+started 2026-11-26T11:12:16.101+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (101.8 ms)
+setup: passed in 1.472 s
+--- call ---
+call: xfailed (known bug: BUG-03: UI displays dates one month earlier) in 3.050 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x000001FE05D2F5C0>
+ui_offender = {'id': 752, 'firstName': 'QA', 'lastName': 'Uiudwlcc', 'nationalId': '160761184', ...}
+
+    @pytest.mark.xfail(reason="BUG-03: UI displays dates one month earlier")
+    def test_date_of_birth_displayed_as_stored(ui, ui_offender):
+        """TC-10 | FR-06  (stored DOB is 1990-03-15)"""
+        ui.search(ui_offender["lastName"])
+        row = ui.offender_row(ui_offender["lastName"], ui_offender["firstName"])
+>       expect(row).to_contain_text("15/03/1990", timeout=3000)
+E       AssertionError: Locator expected to contain text '15/03/1990'
+E       Actual value: Uiudwlcc, QA16076118415/02/1990HighActiveEditDelete 
+E       Call log:
+E         - Expect "to_contain_text" get_by_role("row", name=re.compile(r"Uiudwlcc,\ QA")) with timeout 3000ms
+E         - waiting for get_by_role("row", name=re.compile(r"Uiudwlcc,\ QA"))
+E           7 × locator resolved to <tr class="">…</tr>
+E             - unexpected value "Uiudwlcc, QA16076118415/02/1990HighActiveEditDelete"
+E       
+E       Aria snapshot:
+E       - row "Uiudwlcc, QA 160761184 15/02/1990 High Active Edit Delete":
+E         - cell "Uiudwlcc, QA"
+E         - cell "160761184"
+E         - cell "15/02/1990"
+E         - cell "High"
+E         - cell "Active"
+E         - cell "Edit Delete":
+E           - button "Edit"
+E           - button "Delete"
+
+tests\ui\test_offenders_ui.py:79: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/752 -> 204 (143.1 ms)
+teardown: passed in 0.161 s
+finished 2026-11-26T11:12:20.865+00:00: ExpectedFail (BUG-03)

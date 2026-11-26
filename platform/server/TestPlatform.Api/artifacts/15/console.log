@@ -1,0 +1,28 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- c:\qa-offenderwatch\automation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.13.5', 'Platform': 'Windows-11-10.0.26200-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0'}}
+rootdir: c:\qa-offenderwatch\automation
+configfile: pytest.ini
+testpaths: tests
+plugins: html-4.2.0, metadata-3.1.1, playwright-0.10.0
+collecting ... collected 26 items / 18 deselected / 8 selected
+
+tests/ui/test_offenders_ui.py::test_search_exact_case_finds_offender[chromium] PASSED [ 12%]
+tests/ui/test_offenders_ui.py::test_latest_reading_shows_valid_point[chromium] PASSED [ 25%]
+tests/ui/test_offenders_ui.py::test_pager_reaches_every_page[chromium] XFAIL [ 37%]
+tests/ui/test_offenders_ui.py::test_search_lowercase_finds_offender[chromium] XFAIL [ 50%]
+tests/ui/test_offenders_ui.py::test_date_of_birth_displayed_as_stored[chromium] XFAIL [ 62%]
+tests/ui/test_offenders_ui.py::test_latest_reading_shows_newest_point[chromium] XFAIL [ 75%]
+tests/ui/test_offenders_ui.py::test_edit_keeps_unchanged_risk_level[chromium] XFAIL [ 87%]
+tests/ui/test_offenders_ui.py::test_offender_page_survives_bad_signal[chromium] FAILED [100%]
+
+================================== FAILURES ===================================
+______________ test_offender_page_survives_bad_signal[chromium] _______________
+[XPASS(strict)] BUG-15: page crashes when a point has signal > 5
+---- generated xml file: c:\qa-offenderwatch\automation\reports\junit.xml -----
+Results reported to the platform: run 15 (http://localhost:5080)
+- Generated html report: file:///c:/qa-offenderwatch/automation/reports/report.html -
+=========================== short test summary info ===========================
+FAILED tests/ui/test_offenders_ui.py::test_offender_page_survives_bad_signal[chromium]
+=========== 1 failed, 2 passed, 18 deselected, 5 xfailed in 28.65s ============

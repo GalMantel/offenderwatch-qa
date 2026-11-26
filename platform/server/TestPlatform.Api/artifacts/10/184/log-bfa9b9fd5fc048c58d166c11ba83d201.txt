@@ -1,0 +1,55 @@
+=== tests/ui/test_offenders_ui.py::test_search_lowercase_finds_offender[chromium]
+started 2026-11-26T11:12:11.084+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (169.0 ms)
+setup: passed in 1.679 s
+--- call ---
+call: xfailed (known bug: BUG-02: search is case-sensitive) in 3.062 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x000001FE05D2C8A0>
+ui_offender = {'id': 751, 'firstName': 'QA', 'lastName': 'Uixqyvbh', 'nationalId': '288755004', ...}
+
+    @pytest.mark.xfail(reason="BUG-02: search is case-sensitive")
+    def test_search_lowercase_finds_offender(ui, ui_offender):
+        """TC-04 | FR-02"""
+        # The "Ui..." offender sorts late, so it is NOT on page 1: it can only be
+        # visible if the lowercase search really matched it.
+        ui.search(ui_offender["lastName"].lower())
+>       expect(ui.offender_cell(ui_offender["lastName"], ui_offender["firstName"])).to_be_visible(timeout=3000)
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" get_by_role("cell", name="Uixqyvbh, QA") with timeout 3000ms
+E         - waiting for get_by_role("cell", name="Uixqyvbh, QA")
+E       
+E       Aria snapshot:
+E       - banner:
+E         - text: 📍
+E         - heading "OffenderWatch" [level=1]
+E         - text: Monitoring Console 25 Offenders 22 Active 467 Trail points
+E       - textbox "Search name or national ID…": uixqyvbh
+E       - button "+ Add Offender"
+E       - table:
+E         - rowgroup:
+E           - row "Name National ID Date of birth Risk Status":
+E             - columnheader "Name"
+E             - columnheader "National ID"
+E             - columnheader "Date of birth"
+E             - columnheader "Risk"
+E             - columnheader "Status"
+E             - columnheader
+E         - rowgroup:
+E           - row "No offenders found":
+E             - cell "No offenders found"
+E       - button "‹ Prev" [disabled]
+E       - text: Page 1 of 1 (0 results)
+E       - button "Next ›" [disabled]
+E       - text: 🗺️
+E       - paragraph: Select an offender to view their trail
+
+tests\ui\test_offenders_ui.py:71: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/751 -> 204 (142.0 ms)
+teardown: passed in 0.154 s
+finished 2026-11-26T11:12:16.045+00:00: ExpectedFail (BUG-02)

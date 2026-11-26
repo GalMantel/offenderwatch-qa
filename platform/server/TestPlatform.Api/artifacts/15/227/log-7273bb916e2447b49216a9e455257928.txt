@@ -1,0 +1,31 @@
+=== tests/ui/test_offenders_ui.py::test_edit_keeps_unchanged_risk_level[chromium]
+started 2026-11-26T11:15:33.086+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (101.6 ms)
+setup: passed in 1.707 s
+--- call ---
+[http] GET https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/783 -> 200 (125.0 ms)
+call: xfailed (known bug: BUG-09: editing an offender resets risk level to Low) in 0.496 s
+[failure]
+ui = <pages.offenders_page.OffendersPage object at 0x0000026C9D60ACF0>
+api = <api.client.OffenderApi object at 0x0000026C9D59F620>
+ui_offender = {'id': 783, 'firstName': 'QA', 'lastName': 'Uiwnkjcn', 'nationalId': '139608530', ...}
+
+    @pytest.mark.xfail(reason="BUG-09: editing an offender resets risk level to Low")
+    def test_edit_keeps_unchanged_risk_level(ui, api, ui_offender):
+        """TC-28 | FR-04"""
+        ui.search(ui_offender["lastName"])
+        ui.edit_offender(ui_offender["lastName"], ui_offender["firstName"], first_name="Edited")
+        saved = api.get_offender(ui_offender["id"]).json()
+        assert saved["firstName"] == "Edited"
+>       assert saved["riskLevel"] == "High"
+E       AssertionError: assert 'Low' == 'High'
+E         
+E         - High
+E         + Low
+
+tests\ui\test_offenders_ui.py:99: AssertionError
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/783 -> 204 (136.9 ms)
+teardown: passed in 0.147 s
+finished 2026-11-26T11:15:35.514+00:00: ExpectedFail (BUG-09)

@@ -1,0 +1,12 @@
+=== tests/ui/test_offenders_ui.py::test_offender_page_survives_bad_signal[chromium]
+started 2026-11-26T11:15:35.565+00:00
+--- setup ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (100.9 ms)
+setup: passed in 1.586 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/784/locations -> 201 (90.9 ms)
+call: failed in 0.526 s
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/784 -> 204 (129.0 ms)
+teardown: passed in 0.266 s
+finished 2026-11-26T11:15:37.996+00:00: UnexpectedPass (BUG-15)

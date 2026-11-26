@@ -1,0 +1,9 @@
+=== tests/ui/test_offenders_ui.py::test_search_exact_case_finds_offender[chromium]
+started 2026-11-26T11:14:33.159+00:00
+--- setup ---
+setup: passed in 2.019 s
+--- call ---
+call: passed in 0.062 s
+--- teardown ---
+teardown: passed in 0.008 s
+finished 2026-11-26T11:14:35.325+00:00: Passed

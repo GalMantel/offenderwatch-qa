@@ -20,7 +20,7 @@ and keeps the full history of every test.
 | TM-06 Test data lifecycle | Registered on creation; *Clean test data* with two seed guards | 9 |
 | TM-07 Summary dashboard | Landing page: latest run per environment, trend, failing now, GO / NO-GO | 8 |
 | TM-08 Evidence | Logs, screenshots and request/response per scenario, on disk + SHA-256 | 4, 5 |
-| §5.4 Recorded runs | `database/platform.db` + `artifacts/`: 6 runs, 2 environments, a regression and a recovery | 10 |
+| §5.4 Recorded runs | `database/platform.db` + `artifacts/`: 17 runs, 2 environments, a regression and a recovery, a flaky test | 10 |
 
 ## 1. Run the API
 
@@ -395,7 +395,7 @@ Verified against the Gal instance:
 ## 10. The recorded runs (deliverable §5.4)
 
 The committed database `server/TestPlatform.Api/database/platform.db`, with its evidence folder
-`server/TestPlatform.Api/artifacts/`, holds **6 real runs of the Part 3 suite on 2
+`server/TestPlatform.Api/artifacts/`, holds **17 real runs of the Part 3 suite on 2
 environments**. Every run was started through the platform (`POST /api/runs/launch`, the same
 call the *Start run* button makes):
 
@@ -406,7 +406,9 @@ call the *Start run* button makes):
 | #3 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | The test restored to its committed version (verified with `git diff`). Result: a **recovery**. |
 | #4 | Shared base (`/AQApplication`) | Completed: 5 passed, **1 failed**, 20 known bugs | The unmodified suite on the second environment. **An unplanned, genuine finding:** the same test fails there because the shared seed data was changed by other users. Seeded offender 10 (Noa Amar) is gone, offender 5 is missing, offender 2 was renamed "string string", and offender 6 is now "Dana3". |
 | #5 | Gal instance | **Stopped** after 13 of 26 scenarios: 13 not run | *Stop* pressed mid-run. It shows the Stopped state, `NotRun` results, and that a stopped run never causes a transition. |
-| #6 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | A final complete run, so Gal's verdict rests on complete evidence. |
+| #6 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | A complete run after the stop. |
+| #7–#16 | Gal instance | Completed, UI tests only | **B-01 demonstration** (section 12): the UI test file temporarily replaced by its **pre-fix version from git** (`7955906^`), when the BUG-15 test still had its timing race. All 10 runs report the same code version `eeb8ca0+dirty.f9ab133a`. The BUG-15 test passed unexpectedly in runs #12 and #15 and failed as expected in the others, so it is flagged **flaky**. The current file was restored afterwards. |
+| #17 | Gal instance | Completed: 6 passed, 0 failed, 20 known bugs | Final complete run on the committed code (`eeb8ca0`, clean), so Gal's verdict rests on complete, current evidence. |
 
 After the runs, **Clean test data** was used on both environments. Every offender was already
 gone, because the suite's fixtures delete their own data. The location points are reported as
@@ -415,7 +417,7 @@ gone, because the suite's fixtures delete their own data. The location points ar
 **Where to see the required items:**
 - **Status transitions:** *Tests → test_search_exact_case_finds_offender*. On *Gal instance*:
   Passed (#1) → **▼ Regression** Failed (#2) → **▲ Recovery** Passed (#3) → Not run (#5,
-  ignored) → Passed (#6). On *Shared base*: **Failing since run #4**, kept separate from Gal.
+  ignored) → Passed (#6–#17). On *Shared base*: **Failing since run #4**, kept separate from Gal.
 
   ![Test history](docs/screenshots/test-history.png)
 
@@ -447,13 +449,47 @@ gone, because the suite's fixtures delete their own data. The location points ar
 
 | Bonus | How to see it working |
 |---|---|
-| **B-06 Platform self-tests** | `cd platform; dotnet test`: 52 xUnit tests, about 10 s, no network, no real application. |
+| **B-01 Flakiness detection** | *Dashboard → Flaky tests*, or *Tests → test_offender_page_survives_bad_signal → Gal instance*: the **Flaky** badge, the explanation, and the alternation in runs #11–#16 on one code version. Filter: *Tests → Only flaky tests*. |
+| **B-06 Platform self-tests** | `cd platform; dotnet test`: 59 xUnit tests, about 10 s, no network, no real application. |
+
+### B-01: flakiness detection
+
+**Rule.** A test is **flaky** on an environment when, within its **last 10 executions** there, its
+state changed **at least twice between consecutive runs of the same test code**. For example:
+pass → fail → pass, or known bug → unexpected pass → known bug.
+(`HistoryAnalyzer.Flakiness`; the states are the ones in section 7.)
+
+Why this rule:
+- **"Same test code" is what separates flakiness from a cause.** The assignment defines
+  flakiness as alternating "with no code change". The plugin therefore reports the suite's code
+  version on every run: the git commit, plus a fingerprint of uncommitted changes
+  (`eeb8ca0+dirty.f9ab133a`). A change of result that came with a code change has a cause:
+  a fix, a broken test, a new `xfail` mark. It is shown, but not counted. Without this, the
+  deliberate break and fix in runs #2/#3 would have been called "flaky".
+- **At least two changes:** one change is a regression or a recovery. It takes a change and a
+  change back to call it an alternation.
+- **Last 10 executions:** flakiness is about now. A test that alternated long ago and has been
+  stable for 10 runs is no longer flagged.
+- **No guessing:** runs that did not report a code version (runs #1–#6, recorded before this
+  feature) are never counted. The page says how many changes it could not judge.
+- **Per environment,** like all history. Alternation on a shared environment can come from
+  other users changing data. The flag says the test is unreliable *there*, and the history shows
+  why.
+
+**Demonstration with real data:** before step 3, the BUG-15 crash test had a timing race. Runs
+#7–#16 executed that exact pre-fix version, taken from git. The race showed up twice in 10 runs
+(XPASS in #12 and #15), and the platform flagged the test as flaky with 4 changes on one code
+version. The fixed test has been stable since (run #17). The flag stays until the flaky runs
+leave the 10-execution window. 7 unit tests cover the rule, including "a deliberate break and
+fix is not flaky" and "unknown versions are never judged".
+
+![Flaky test history](docs/screenshots/flaky-history.png)
 
 ### B-06: platform self-tests (`server/TestPlatform.Api.Tests`)
 
 | File | What it proves |
 |---|---|
-| `HistoryAnalyzerTests` | **TM-04 transition logic:** every outcome's state. Regression, recovery, known bug appeared, bug fixed. The BUG-15 pattern (xfail → XPASS → xfail) is a regression and then a recovery. Skipped and not-run results neither cause nor hide a transition. The streak gives the right "failing since" and "last passed". |
+| `HistoryAnalyzerTests` | **TM-04 transition logic and B-01 flakiness:** every outcome's state. Regression, recovery, known bug appeared, bug fixed. The BUG-15 pattern (xfail → XPASS → xfail) is a regression and then a recovery. Skipped and not-run results neither cause nor hide a transition. The streak gives the right "failing since" and "last passed". |
 | `SeedDataGuardTests` | **TM-06 clean-up guard:** the delete client refuses seeded ids 1, 3, 11, and anything that is not an id, **without sending any request**. The clean-up blocks seeded records and contacts the application about nothing it did not register. It deletes leftovers (204), reports already-gone ones (404) and BUG-10 points, and uses the URL the run actually tested. It is refused during a run, and a failed delete is retried next time. |
 | `VerdictRulesTests` | **TM-07:** GO / NO-GO for each rule. A stopped run, an unexpected failure, a known bug against its requirement, and open Critical/High defects (only "Closed" counts) each give NO-GO. Medium defects do not. The register and the automation are cross-checked. |
 | `AppendOnlyTests` | **TM-05:** a run cannot be deleted, a finished result cannot be rewritten, evidence cannot be changed or deleted, but a running result may still finish. Even raw SQL cannot delete an environment that has runs (foreign key `RESTRICT`). Also: totals count `UnexpectedPass` as a failure and keep known bugs apart. |

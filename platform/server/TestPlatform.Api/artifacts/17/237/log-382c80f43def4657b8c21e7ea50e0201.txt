@@ -1,0 +1,11 @@
+=== tests/api/test_offenders_api.py::test_create_valid_offender_returns_201
+started 2026-11-26T11:16:36.215+00:00
+--- setup ---
+setup: passed in 0.001 s
+--- call ---
+[http] POST https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders -> 201 (796.6 ms)
+call: passed in 0.816 s
+--- teardown ---
+[http] DELETE https://svcdemoaz.puremonitor.supercom.com/AQApplication/Gal/api/offenders/791 -> 204 (203.4 ms)
+teardown: passed in 0.205 s
+finished 2026-11-26T11:16:37.253+00:00: Passed
