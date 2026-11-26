@@ -44,6 +44,7 @@ public class PlatformDbContext(DbContextOptions<PlatformDbContext> options) : Db
             e.Property(x => x.BaseUrl).HasMaxLength(500);
             e.Property(x => x.Runner).HasMaxLength(50);
             e.Property(x => x.StatusReason).HasMaxLength(500);
+            e.Property(x => x.CodeVersion).HasMaxLength(100);
             // An environment with runs cannot be deleted, only archived.
             e.HasOne(x => x.Environment).WithMany(x => x.Runs)
                 .HasForeignKey(x => x.EnvironmentId).OnDelete(DeleteBehavior.Restrict);

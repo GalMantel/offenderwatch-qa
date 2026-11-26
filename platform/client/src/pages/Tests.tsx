@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Environment, type EnvironmentState, type TestSummary } from '../api'
-import { LayerTag, OutcomeBadge, StateBadge } from '../components/Badges'
+import { FlakyBadge, LayerTag, OutcomeBadge, StateBadge } from '../components/Badges'
 import { fmtAge, fmtShort, plural } from '../format'
 import { useResync } from '../live'
 
@@ -11,6 +11,7 @@ export function Tests() {
   const [envs, setEnvs] = useState<Environment[]>([])
   const [query, setQuery] = useState('')
   const [onlyChanged, setOnlyChanged] = useState(false)
+  const [onlyFlaky, setOnlyFlaky] = useState(false)
 
   const load = useCallback(() => {
     api.tests().then(setTests).catch(() => setTests([]))
@@ -28,7 +29,8 @@ export function Tests() {
     const q = query.trim().toLowerCase()
     const matches = !q || [t.test.name, t.test.testCaseRefs, t.test.requirements].some((v) => v?.toLowerCase().includes(q))
     const changed = !onlyChanged || t.environments.some((e) => e.streak.regressions + e.streak.recoveries > 0)
-    return matches && changed
+    const flaky = !onlyFlaky || t.environments.some((e) => e.flakiness.isFlaky)
+    return matches && changed && flaky
   })
 
   return (
@@ -41,6 +43,7 @@ export function Tests() {
         <div className="toolbar">
           <input type="search" placeholder="Filter by name, TC or requirement…" value={query} onChange={(e) => setQuery(e.target.value)} />
           <label><input type="checkbox" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} /> Only tests that changed state</label>
+          <label><input type="checkbox" checked={onlyFlaky} onChange={(e) => setOnlyFlaky(e.target.checked)} /> Only flaky tests</label>
         </div>
         {!tests ? <p className="muted">Loading…</p> : shown.length === 0 ? <p className="muted">No tests match.</p> : (
           <table className="table">
@@ -71,6 +74,7 @@ function StateCell({ s, testId }: { s: EnvironmentState; testId: number }) {
   return (
     <Link to={`/tests/${testId}?env=${s.environmentId}`} className="state-cell">
       <StateBadge state={st.currentState} />
+      {s.flakiness.isFlaky && <> <FlakyBadge flips={s.flakiness.flips} considered={s.flakiness.executionsConsidered} /></>}
       {s.latestOutcome && s.latestOutcome !== 'Passed' && s.latestOutcome !== 'ExpectedFail' && (
         <> <OutcomeBadge outcome={s.latestOutcome} /></>
       )}

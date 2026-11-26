@@ -80,6 +80,14 @@ export function DecisionBadge({ decision }: { decision: Decision }) {
   return <Badge tone={d.tone} icon={d.icon} label={d.label} />
 }
 
+/** B-01: shown only when a test alternates between runs of the same code. */
+export function FlakyBadge({ flips, considered }: { flips: number; considered: number }) {
+  return (
+    <Badge tone="serious" icon="≈" label="Flaky"
+      title={`Changed state ${flips} times between runs of the same test code, within its last ${considered} executions.`} />
+  )
+}
+
 export function LayerTag({ layer }: { layer: string }) {
   return <span className="tag">{layer === 'Ui' ? 'UI' : layer === 'Api' ? 'API' : '—'}</span>
 }

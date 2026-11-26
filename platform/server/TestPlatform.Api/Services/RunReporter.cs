@@ -44,6 +44,7 @@ public class RunReporter(PlatformDbContext db, IRunEvents events, TimeProvider c
         var run = await GetRunAsync(runId);
         if (run.Status != RunStatus.Queued)
             throw ApiException.Conflict($"Run {runId} is {run.Status}; only a queued run can start.");
+        run.CodeVersion = request.CodeVersion;
         await MarkRunningAsync(run, request.Runner);
         return await PublishRunAsync(run);
     }
@@ -217,7 +218,8 @@ public class RunReporter(PlatformDbContext db, IRunEvents events, TimeProvider c
         r.Id, r.EnvironmentId, r.EnvironmentName, r.BaseUrl, r.Status, r.StatusReason, r.Trigger, r.Runner,
         r.CreatedAt, r.StartedAt, r.FinishedAt,
         r.StartedAt is DateTime s && r.FinishedAt is DateTime f ? (f - s).TotalMilliseconds : null,
-        live ?? new RunTotals(r.Total, r.Passed, r.Failed, r.ExpectedFailed, r.Skipped, r.NotRun, 0));
+        live ?? new RunTotals(r.Total, r.Passed, r.Failed, r.ExpectedFailed, r.Skipped, r.NotRun, 0),
+        r.CodeVersion);
 
     private async Task<Run> GetRunAsync(int runId) =>
         await db.Runs.FindAsync(runId) ?? throw ApiException.NotFound($"Run {runId} does not exist.");

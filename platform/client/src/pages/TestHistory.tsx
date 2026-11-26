@@ -3,8 +3,8 @@
 // recovery), and opens any past result's evidence (TM-08).
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { api, type EnvironmentHistory, type HealthState, type TestHistory as TestHistoryData } from '../api'
-import { LayerTag, OutcomeBadge, StateBadge, TransitionBadge } from '../components/Badges'
+import { api, type EnvironmentHistory, type Flakiness, type HealthState, type TestHistory as TestHistoryData } from '../api'
+import { FlakyBadge, LayerTag, OutcomeBadge, StateBadge, TransitionBadge } from '../components/Badges'
 import { fmtAge, fmtDateTime, fmtDuration, fmtShort, plural } from '../format'
 import { useResync } from '../live'
 
@@ -63,12 +63,16 @@ function EnvironmentTimeline({ h }: { h: EnvironmentHistory }) {
     <section className="card">
       <header className="verdict-head">
         <h2>{h.environmentName}</h2>
-        <StateBadge state={s.currentState} />
+        <span className="badges">
+          {h.flakiness.isFlaky && <FlakyBadge flips={h.flakiness.flips} considered={h.flakiness.executionsConsidered} />}
+          <StateBadge state={s.currentState} />
+        </span>
       </header>
       <Headline h={h} />
       <p className="sub">
         {plural(s.executions, 'execution')} · {plural(s.regressions, 'regression')} · {plural(s.recoveries, 'recovery', 'recoveries')}
       </p>
+      <FlakinessLine f={h.flakiness} />
 
       {/* Strip: one cell per run, oldest → newest; transitions marked above the cell. */}
       <div className="strip" role="list" aria-label="Results oldest to newest">
@@ -86,7 +90,7 @@ function EnvironmentTimeline({ h }: { h: EnvironmentHistory }) {
       </div>
 
       <table className="table">
-        <thead><tr><th>Run</th><th>When</th><th>Result</th><th>Change</th><th className="num">Duration</th><th>Message</th><th>Evidence</th></tr></thead>
+        <thead><tr><th>Run</th><th>When</th><th>Result</th><th>Change</th><th>Test code</th><th className="num">Duration</th><th>Message</th><th>Evidence</th></tr></thead>
         <tbody>
           {newestFirst.map((e) => (
             <tr key={e.resultId} className={e.transition !== 'None' ? 'transition-row' : undefined}>
@@ -95,6 +99,7 @@ function EnvironmentTimeline({ h }: { h: EnvironmentHistory }) {
               <td><OutcomeBadge outcome={e.outcome} bugRef={e.bugRef} /></td>
               <td><TransitionBadge transition={e.transition} note={e.transitionNote} />
                 {e.transitionNote && <div className="sub">{e.transitionNote}</div>}</td>
+              <td className="mono sub" title="Version of the test code this run executed (git commit, +dirty = uncommitted changes)">{e.codeVersion ?? '—'}</td>
               <td className="num">{fmtDuration(e.durationMs)}</td>
               <td className="message">{e.failureMessage?.split('\n')[0]}</td>
               <td>{e.evidenceCount > 0 ? <Link to={`/runs/${e.runId}?result=${e.resultId}`}>Open ({e.evidenceCount})</Link> : <span className="muted">—</span>}</td>
@@ -103,6 +108,21 @@ function EnvironmentTimeline({ h }: { h: EnvironmentHistory }) {
         </tbody>
       </table>
     </section>
+  )
+}
+
+/** B-01: says what the flakiness rule saw, including what it could not judge. */
+function FlakinessLine({ f }: { f: Flakiness }) {
+  const parts: string[] = []
+  if (f.changesWithCodeChange > 0) parts.push(`${plural(f.changesWithCodeChange, 'change')} came with a change to the test code, so ${f.changesWithCodeChange === 1 ? 'it is' : 'they are'} explained`)
+  if (f.changesUnknownVersion > 0) parts.push(`${plural(f.changesUnknownVersion, 'change')} could not be judged (a run did not report its code version)`)
+  return (
+    <p className={f.isFlaky ? 'flaky-note' : 'sub'}>
+      {f.isFlaky
+        ? <><b>Flaky:</b> its result changed {f.flips} times between runs of the <b>same</b> test code, within the last {f.executionsConsidered} executions.</>
+        : <>Not flaky: {f.flips === 0 ? 'no' : `only ${f.flips}`} change{f.flips === 1 ? '' : 's'} between runs of the same test code in the last {f.executionsConsidered} executions.</>}
+      {parts.length > 0 && <> {parts.join('; ')}.</>}
+    </p>
   )
 }
 
@@ -117,6 +137,8 @@ function Legend() {
         <li><TransitionBadge transition="Regression" /> a healthy test (passing or known bug) started failing unexpectedly.</li>
         <li><TransitionBadge transition="Recovery" /> a failing test is healthy again.</li>
         <li>Skipped and not-run results are shown, but they never count as a change.</li>
+        <li><FlakyBadge flips={2} considered={10} /> within its last 10 executions, the result changed at least twice between runs of the
+          same test code. A change that came with a code change (a fix, a broken test) is explained, so it is not counted.</li>
       </ul>
     </section>
   )

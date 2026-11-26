@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Dashboard as DashboardData, type EnvironmentOverview } from '../api'
-import { DecisionBadge, LayerTag, OutcomeBadge, RunStatusBadge } from '../components/Badges'
+import { DecisionBadge, FlakyBadge, LayerTag, OutcomeBadge, RunStatusBadge } from '../components/Badges'
 import { TrendChart } from '../components/TrendChart'
 import { fmtAge, fmtDateTime, fmtShort, plural } from '../format'
 import { useResync, useRunsFeed } from '../live'
@@ -74,6 +74,28 @@ export function Dashboard() {
                   </td>
                   <td>{f.lastPassedRunId ? <>{fmtShort(f.lastPassedAt)} <div className="sub"><Link to={`/runs/${f.lastPassedRunId}`}>run #{f.lastPassedRunId}</Link></div></> : <span className="muted">never</span>}</td>
                   <td className="message"><Link to={`/runs/${f.latestRunId}?result=${f.latestResultId}`}>{f.failureMessage?.split('\n')[0] ?? 'Open the result'}</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Flaky tests {data.flakyTests.length > 0 && <span className="count">{data.flakyTests.length}</span>}</h2>
+        <p className="muted">Tests whose result changed at least twice between runs of the <b>same</b> test code, within their last 10 executions on an environment. Their failures may be timing, not the product.</p>
+        {data.flakyTests.length === 0 ? (
+          <p className="all-clear"><span aria-hidden="true">✓</span> No flaky test.</p>
+        ) : (
+          <table className="table compact">
+            <thead><tr><th>Test</th><th>Environment</th><th className="num">Changes on the same code</th></tr></thead>
+            <tbody>
+              {data.flakyTests.map((f) => (
+                <tr key={`${f.testCaseId}-${f.environmentId}`}>
+                  <td><FlakyBadge flips={f.flips} considered={f.executionsConsidered} />{' '}
+                    <Link to={`/tests/${f.testCaseId}?env=${f.environmentId}`}>{f.name}</Link> <LayerTag layer={f.layer} /></td>
+                  <td>{f.environmentName}</td>
+                  <td className="num">{f.flips} in the last {f.executionsConsidered} executions</td>
                 </tr>
               ))}
             </tbody>

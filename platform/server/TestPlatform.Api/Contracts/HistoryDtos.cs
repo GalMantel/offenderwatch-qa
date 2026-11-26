@@ -21,12 +21,20 @@ public record StreakDto(
 public record HistoryEntryDto(
     int ResultId, int RunId, DateTime At, RunStatus RunStatus, RunTrigger Trigger,
     ResultOutcome Outcome, HealthState? State, TransitionKind Transition, string? TransitionNote,
-    double? DurationMs, string? BugRef, string? FailureMessage, int EvidenceCount);
+    double? DurationMs, string? BugRef, string? FailureMessage, int EvidenceCount, string? CodeVersion);
 
-/// <summary>One test on one environment: its timeline (oldest → newest) and current streak.</summary>
+/// <summary>B-01: whether the test alternates between runs of the same code (see HistoryAnalyzer.Flakiness).</summary>
+public record FlakinessDto(
+    bool IsFlaky, int Flips, int ChangesWithCodeChange, int ChangesUnknownVersion, int Window, int ExecutionsConsidered)
+{
+    public static FlakinessDto From(FlakinessSummary f) =>
+        new(f.IsFlaky, f.Flips, f.ChangesWithCodeChange, f.ChangesUnknownVersion, f.Window, f.ExecutionsConsidered);
+}
+
+/// <summary>One test on one environment: its timeline (oldest → newest), current streak and flakiness.</summary>
 public record EnvironmentHistoryDto(
     int EnvironmentId, string EnvironmentName, StreakDto Streak,
-    ResultOutcome? LatestOutcome, int? LatestRunId, IReadOnlyList<HistoryEntryDto> Entries);
+    ResultOutcome? LatestOutcome, int? LatestRunId, IReadOnlyList<HistoryEntryDto> Entries, FlakinessDto Flakiness);
 
 public record TestHistoryDto(TestCaseDto Test, IReadOnlyList<EnvironmentHistoryDto> Environments);
 
@@ -35,7 +43,10 @@ public record TestSummaryDto(TestCaseDto Test, IReadOnlyList<EnvironmentStateDto
 
 public record EnvironmentStateDto(
     int EnvironmentId, string EnvironmentName, ResultOutcome? LatestOutcome, int? LatestRunId,
-    DateTime? LatestAt, StreakDto Streak);
+    DateTime? LatestAt, StreakDto Streak, FlakinessDto Flakiness);
+
+public record FlakyTestDto(
+    int TestCaseId, string Name, TestLayer Layer, int EnvironmentId, string EnvironmentName, int Flips, int ExecutionsConsidered);
 
 // ---- Dashboard (TM-07) -------------------------------------------------------------------
 
@@ -69,4 +80,5 @@ public record DashboardDto(
     DateTime GeneratedAt,
     IReadOnlyList<EnvironmentOverviewDto> Environments,
     IReadOnlyList<TrendPointDto> Trend,
-    IReadOnlyList<FailingTestDto> CurrentlyFailing);
+    IReadOnlyList<FailingTestDto> CurrentlyFailing,
+    IReadOnlyList<FlakyTestDto> FlakyTests);

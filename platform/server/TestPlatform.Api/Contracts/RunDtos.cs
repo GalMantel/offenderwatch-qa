@@ -19,6 +19,11 @@ public class StartRunRequest
 {
     /// <summary>Name of the runner, e.g. "pytest".</summary>
     [StringLength(50)] public string? Runner { get; set; }
+    /// <summary>
+    /// Version of the test code, e.g. a git commit plus a fingerprint of uncommitted changes.
+    /// Flakiness (B-01) only compares runs of the same code version.
+    /// </summary>
+    [StringLength(100)] public string? CodeVersion { get; set; }
 }
 
 public class ScenarioInfo
@@ -83,7 +88,7 @@ public record RunSummaryDto(
     int Id, int EnvironmentId, string EnvironmentName, string BaseUrl,
     RunStatus Status, string? StatusReason, RunTrigger Trigger, string? Runner,
     DateTime CreatedAt, DateTime? StartedAt, DateTime? FinishedAt, double? DurationMs,
-    RunTotals Totals);
+    RunTotals Totals, string? CodeVersion = null);
 
 public record EvidenceDto(
     int Id, EvidenceKind Kind, string ContentType, long SizeBytes, string Sha256, DateTime CreatedAt, string Url)

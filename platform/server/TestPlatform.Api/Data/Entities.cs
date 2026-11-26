@@ -43,6 +43,8 @@ public class Run
     public RunTrigger Trigger { get; set; }
     /// <summary>Which runner reported the run, e.g. "pytest". Keeps the contract runner-agnostic.</summary>
     public string? Runner { get; set; }
+    /// <summary>Version of the test code the run executed (B-01). Null when the runner did not report it.</summary>
+    public string? CodeVersion { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? FinishedAt { get; set; }

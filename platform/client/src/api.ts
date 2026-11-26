@@ -25,7 +25,7 @@ export interface RunSummary {
   id: number; environmentId: number; environmentName: string; baseUrl: string
   status: RunStatus; statusReason: string | null; trigger: RunTrigger; runner: string | null
   createdAt: string; startedAt: string | null; finishedAt: string | null; durationMs: number | null
-  totals: RunTotals
+  totals: RunTotals; codeVersion: string | null
 }
 
 export interface Evidence {
@@ -55,9 +55,19 @@ export interface Streak {
   executions: number; regressions: number; recoveries: number
 }
 
+export interface Flakiness {
+  isFlaky: boolean; flips: number; changesWithCodeChange: number; changesUnknownVersion: number
+  window: number; executionsConsidered: number
+}
+
 export interface EnvironmentState {
   environmentId: number; environmentName: string; latestOutcome: Outcome | null
-  latestRunId: number | null; latestAt: string | null; streak: Streak
+  latestRunId: number | null; latestAt: string | null; streak: Streak; flakiness: Flakiness
+}
+
+export interface FlakyTest {
+  testCaseId: number; name: string; layer: Layer; environmentId: number; environmentName: string
+  flips: number; executionsConsidered: number
 }
 
 export interface TestSummary { test: TestCase; environments: EnvironmentState[] }
@@ -66,11 +76,12 @@ export interface HistoryEntry {
   resultId: number; runId: number; at: string; runStatus: RunStatus; trigger: RunTrigger
   outcome: Outcome; state: HealthState | null; transition: Transition; transitionNote: string | null
   durationMs: number | null; bugRef: string | null; failureMessage: string | null; evidenceCount: number
+  codeVersion: string | null
 }
 
 export interface EnvironmentHistory {
   environmentId: number; environmentName: string; streak: Streak
-  latestOutcome: Outcome | null; latestRunId: number | null; entries: HistoryEntry[]
+  latestOutcome: Outcome | null; latestRunId: number | null; entries: HistoryEntry[]; flakiness: Flakiness
 }
 
 export interface TestHistory { test: TestCase; environments: EnvironmentHistory[] }
@@ -102,6 +113,7 @@ export interface EnvironmentOverview {
 
 export interface Dashboard {
   generatedAt: string; environments: EnvironmentOverview[]; trend: TrendPoint[]; currentlyFailing: FailingTest[]
+  flakyTests: FlakyTest[]
 }
 
 export interface TestData {

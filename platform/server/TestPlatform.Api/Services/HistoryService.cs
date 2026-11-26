@@ -16,7 +16,7 @@ public class HistoryService(PlatformDbContext db, RunReporter reporter, DefectRe
     private record Row(
         int ResultId, int RunId, int TestCaseId, int EnvironmentId, string EnvironmentName,
         DateTime At, RunStatus RunStatus, RunTrigger Trigger, ResultOutcome Outcome,
-        double? DurationMs, string? BugRef, string? FailureMessage, int EvidenceCount);
+        double? DurationMs, string? BugRef, string? FailureMessage, int EvidenceCount, string? CodeVersion);
 
     // ---- TM-04 ---------------------------------------------------------------------------
 
@@ -30,10 +30,10 @@ public class HistoryService(PlatformDbContext db, RunReporter reporter, DefectRe
             ToDto(t),
             byTest[t.Id].GroupBy(r => r.EnvironmentId).OrderBy(g => g.First().EnvironmentName).Select(g =>
             {
-                var (annotated, summary) = Analyze(g);
+                var (_, summary, flakiness) = Analyze(g);
                 var latest = g.Last();
                 return new EnvironmentStateDto(g.Key, latest.EnvironmentName, latest.Outcome, latest.RunId, latest.At,
-                    StreakDto.From(summary));
+                    StreakDto.From(summary), FlakinessDto.From(flakiness));
             }).ToList())).ToList();
     }
 
@@ -46,12 +46,13 @@ public class HistoryService(PlatformDbContext db, RunReporter reporter, DefectRe
         var environments = rows.GroupBy(r => r.EnvironmentId).OrderBy(g => g.First().EnvironmentName).Select(g =>
         {
             var list = g.ToList();
-            var (annotated, summary) = Analyze(list);
+            var (annotated, summary, flakiness) = Analyze(list);
             var entries = list.Zip(annotated, (row, a) => new HistoryEntryDto(
                 row.ResultId, row.RunId, row.At, row.RunStatus, row.Trigger, row.Outcome,
-                a.State, a.Transition, a.Note, row.DurationMs, row.BugRef, row.FailureMessage, row.EvidenceCount)).ToList();
+                a.State, a.Transition, a.Note, row.DurationMs, row.BugRef, row.FailureMessage, row.EvidenceCount,
+                row.CodeVersion)).ToList();
             return new EnvironmentHistoryDto(g.Key, list[^1].EnvironmentName, StreakDto.From(summary),
-                list[^1].Outcome, list[^1].RunId, entries);
+                list[^1].Outcome, list[^1].RunId, entries, FlakinessDto.From(flakiness));
         }).ToList();
 
         return new TestHistoryDto(ToDto(test), environments);
@@ -97,13 +98,17 @@ public class HistoryService(PlatformDbContext db, RunReporter reporter, DefectRe
         var rows = (await LoadRowsAsync(null, null)).Where(r => activeIds.Contains(r.EnvironmentId)).ToList();
         var tests = await db.TestCases.AsNoTracking().ToDictionaryAsync(t => t.Id);
         var failing = new List<FailingTestDto>();
+        var flaky = new List<FlakyTestDto>();
         foreach (var group in rows.GroupBy(r => (r.TestCaseId, r.EnvironmentId)))
         {
             var list = group.ToList();
-            var (_, summary) = Analyze(list);
+            var (_, summary, flakiness) = Analyze(list);
+            var test = tests[group.Key.TestCaseId];
+            if (flakiness.IsFlaky)
+                flaky.Add(new FlakyTestDto(test.Id, test.Name, test.Layer, list[^1].EnvironmentId, list[^1].EnvironmentName,
+                    flakiness.Flips, flakiness.ExecutionsConsidered));
             if (summary.CurrentState != HealthState.Failing) continue;
             var latest = list.Last(r => HistoryAnalyzer.StateOf(r.Outcome) is not null);
-            var test = tests[group.Key.TestCaseId];
             failing.Add(new FailingTestDto(test.Id, test.Name, test.Layer, test.TestCaseRefs, test.Requirements,
                 latest.EnvironmentId, latest.EnvironmentName, latest.Outcome, latest.BugRef, latest.FailureMessage,
                 summary.Since!.Value, summary.SinceRunId!.Value, summary.StreakLength,
@@ -111,16 +116,17 @@ public class HistoryService(PlatformDbContext db, RunReporter reporter, DefectRe
         }
 
         return new DashboardDto(clock.GetUtcNow().UtcDateTime, overviews, trend,
-            failing.OrderBy(f => f.FailingSince).ToList()); // longest-failing first
+            failing.OrderBy(f => f.FailingSince).ToList(), // longest-failing first
+            flaky.OrderByDescending(f => f.Flips).ToList());
     }
 
     // ---- helpers ---------------------------------------------------------------------------
 
-    private static (IReadOnlyList<AnnotatedPoint>, StreakSummary) Analyze(IEnumerable<Row> ordered)
+    private static (IReadOnlyList<AnnotatedPoint>, StreakSummary, FlakinessSummary) Analyze(IEnumerable<Row> ordered)
     {
         var annotated = HistoryAnalyzer.Annotate(
-            ordered.Select(r => new HistoryPoint(r.ResultId, r.RunId, r.At, r.Outcome, r.BugRef)));
-        return (annotated, HistoryAnalyzer.Summarize(annotated));
+            ordered.Select(r => new HistoryPoint(r.ResultId, r.RunId, r.At, r.Outcome, r.BugRef, r.CodeVersion)));
+        return (annotated, HistoryAnalyzer.Summarize(annotated), HistoryAnalyzer.Flakiness(annotated));
     }
 
     /// <summary>Finished results, oldest → newest by the time their run started.</summary>
@@ -133,7 +139,7 @@ public class HistoryService(PlatformDbContext db, RunReporter reporter, DefectRe
             .Select(r => new Row(
                 r.Id, r.RunId, r.TestCaseId, r.Run.EnvironmentId, r.Run.Environment.Name,
                 r.Run.StartedAt ?? r.Run.CreatedAt, r.Run.Status, r.Run.Trigger, r.Outcome!.Value,
-                r.DurationMs, r.BugRef, r.FailureMessage, r.Evidence.Count))
+                r.DurationMs, r.BugRef, r.FailureMessage, r.Evidence.Count, r.Run.CodeVersion))
             .ToListAsync();
         return rows
             .Select(r => r with { FailureMessage = FirstLines(r.FailureMessage) })

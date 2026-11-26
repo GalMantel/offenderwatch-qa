@@ -101,6 +101,64 @@ public class HistoryAnalyzerTests
         Assert.Equal(0, summary.Executions);
     }
 
+    // ---- B-01 flakiness: alternation between runs of the SAME test code ------------------
+
+    private static FlakinessSummary Flakiness(params (ResultOutcome Outcome, string? Version)[] runs) =>
+        HistoryAnalyzer.Flakiness(HistoryAnalyzer.Annotate(runs.Select((r, i) =>
+            new HistoryPoint(100 + i, i + 1, T0.AddHours(i), r.Outcome, null, r.Version))));
+
+    [Fact]
+    public void Pass_fail_pass_on_the_same_code_is_flaky()
+    {
+        var f = Flakiness((Passed, "v1"), (Failed, "v1"), (Passed, "v1"));
+        Assert.True(f.IsFlaky);
+        Assert.Equal(2, f.Flips);
+    }
+
+    [Fact]
+    public void The_original_bug_15_race_is_flaky()
+    {
+        // xfail / XPASS alternating with the test code unchanged: what the BUG-15 test did before its fix.
+        var f = Flakiness((ExpectedFail, "v1"), (UnexpectedPass, "v1"), (UnexpectedPass, "v1"), (ExpectedFail, "v1"));
+        Assert.True(f.IsFlaky);
+    }
+
+    [Fact]
+    public void A_break_and_fix_that_came_with_code_changes_is_not_flaky()
+    {
+        // The recorded deliverable runs #1-#3: the test was changed for run 2 and restored for run 3.
+        var f = Flakiness((Passed, "a1"), (Failed, "a1+dirty.x"), (Passed, "a1"));
+        Assert.False(f.IsFlaky);
+        Assert.Equal((0, 2), (f.Flips, f.ChangesWithCodeChange));
+    }
+
+    [Fact]
+    public void A_single_regression_is_not_flaky() =>
+        Assert.False(Flakiness((Passed, "v1"), (Passed, "v1"), (Failed, "v1"), (Failed, "v1")).IsFlaky);
+
+    [Fact]
+    public void Runs_without_a_code_version_are_never_judged()
+    {
+        var f = Flakiness((Passed, null), (Failed, null), (Passed, null));
+        Assert.False(f.IsFlaky);
+        Assert.Equal((0, 2), (f.Flips, f.ChangesUnknownVersion));
+    }
+
+    [Fact]
+    public void Only_the_last_ten_executions_count()
+    {
+        // Flaky long ago (runs 1-3), then 10 stable runs: no longer flagged.
+        var runs = new List<(ResultOutcome, string?)> { (Passed, "v1"), (Failed, "v1"), (Passed, "v1") };
+        runs.AddRange(Enumerable.Repeat<(ResultOutcome, string?)>((Passed, "v1"), 10));
+        var f = Flakiness(runs.ToArray());
+        Assert.False(f.IsFlaky);
+        Assert.Equal(10, f.ExecutionsConsidered);
+    }
+
+    [Fact]
+    public void Not_executed_results_do_not_break_or_create_a_flip() =>
+        Assert.True(Flakiness((Passed, "v1"), (NotRun, "v1"), (Failed, "v1"), (Skipped, "v1"), (Passed, "v1")).IsFlaky);
+
     [Fact]
     public void Counts_every_regression_and_recovery()
     {

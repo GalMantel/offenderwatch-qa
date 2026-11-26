@@ -117,7 +117,8 @@ class PlatformReporter:
             self.enabled = False
             pytest.exit(f"Platform run {self.run_id} targets {run['baseUrl']} ({run['environmentName']}), "
                         f"but pytest --base-url is '{base_url}'. Pass the environment's URL.", returncode=4)
-        self.send("POST", f"/api/runs/{self.run_id}/start", json={"runner": "pytest"})
+        self.send("POST", f"/api/runs/{self.run_id}/start",
+                  json={"runner": "pytest", "codeVersion": code_version(str(self.config.rootpath))})
         offender_client.response_observers.append(self.observe_response)
 
     def pytest_collection_finish(self, session):
@@ -355,6 +356,25 @@ def failure_message(outcome, report, scenario):
 def http_evidence(exchanges):
     in_body = [e for e in exchanges if e["phase"] == "call"] or [e for e in exchanges if e["phase"] == "setup"]
     return {"final": in_body[-1] if in_body else exchanges[-1], "exchanges": exchanges}
+
+
+def code_version(folder):
+    """Version of the test code: the git commit, plus a fingerprint of uncommitted changes, e.g.
+    'a1b2c3d' or 'a1b2c3d+dirty.5e6f7a8b'. Two runs with the same value ran the same test code, so
+    the platform can tell flakiness (same code, different outcome) from a code change (B-01).
+    None outside a git checkout: the platform then does not judge flakiness for the run."""
+    import hashlib
+    import subprocess
+
+    def git(*args):
+        return subprocess.run(["git", "-C", folder, *args], capture_output=True, timeout=10, check=True).stdout
+
+    try:
+        commit = git("rev-parse", "--short=7", "HEAD").decode().strip()
+        diff = git("diff", "HEAD", "--", ".")
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return f"{commit}+dirty.{hashlib.sha256(diff).hexdigest()[:8]}" if diff else commit
 
 
 def point_timestamp(request):

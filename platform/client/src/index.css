@@ -231,6 +231,8 @@ details > summary { cursor: pointer; }
 .strip-cell:hover .strip-box { outline: 2px solid var(--axis); }
 .transition-row td { background: var(--surface-2); }
 .state-cell { display: block; text-decoration: none !important; color: inherit; }
+.badges { display: inline-flex; gap: 6px; align-items: center; }
+.flaky-note { background: var(--serious-wash); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
 .legend-card ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 
 /* Forms */

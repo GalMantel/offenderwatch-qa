@@ -26,7 +26,16 @@ public enum TransitionKind
 }
 
 /// <summary>One result of one test, as input to the analysis. Ordered oldest → newest by the caller.</summary>
-public record HistoryPoint(int ResultId, int RunId, DateTime At, ResultOutcome Outcome, string? BugRef);
+public record HistoryPoint(int ResultId, int RunId, DateTime At, ResultOutcome Outcome, string? BugRef, string? CodeVersion = null);
+
+/// <summary>
+/// B-01: does the outcome alternate while the test code stays the same?
+/// </summary>
+/// <param name="Flips">State changes between consecutive executions of the SAME code version.</param>
+/// <param name="ChangesWithCodeChange">State changes that came with a code change: explained, not counted.</param>
+/// <param name="ChangesUnknownVersion">State changes where a run did not report its code version: cannot be judged.</param>
+public record FlakinessSummary(
+    bool IsFlaky, int Flips, int ChangesWithCodeChange, int ChangesUnknownVersion, int Window, int ExecutionsConsidered);
 
 public record AnnotatedPoint(HistoryPoint Point, HealthState? State, TransitionKind Transition, string? Note);
 
@@ -114,6 +123,36 @@ public static class HistoryAnalyzer
             executed.Count,
             executed.Count(a => a.Transition == TransitionKind.Regression),
             executed.Count(a => a.Transition == TransitionKind.Recovery));
+    }
+
+    public const int FlakinessWindow = 10;
+    public const int FlakinessThreshold = 2;
+
+    /// <summary>
+    /// B-01 rule: a test is FLAKY on an environment when, within its last 10 executions there, its
+    /// state changed at least twice between consecutive runs of the SAME test code (e.g. pass → fail
+    /// → pass, or known bug → unexpected pass → known bug).
+    ///  - Same code only: a change that comes with a code change (a fix, a broken test, a new xfail
+    ///    mark) has a cause and is not flakiness.
+    ///  - Two changes, not one: a single regression is a regression; it takes a return to call it
+    ///    an alternation.
+    ///  - Unknown version: a run that did not report its code version cannot be judged, so its
+    ///    changes are reported separately and never counted (no guessing).
+    ///  - Last 10 executions: a test that was flaky months ago and is stable now is not flagged.
+    /// </summary>
+    public static FlakinessSummary Flakiness(IReadOnlyList<AnnotatedPoint> annotated, int window = FlakinessWindow)
+    {
+        var recent = annotated.Where(a => a.State is not null).TakeLast(window).ToList();
+        int flips = 0, withCodeChange = 0, unknown = 0;
+        for (var i = 1; i < recent.Count; i++)
+        {
+            if (recent[i].State == recent[i - 1].State) continue;
+            string? before = recent[i - 1].Point.CodeVersion, after = recent[i].Point.CodeVersion;
+            if (before is null || after is null) unknown++;
+            else if (before != after) withCodeChange++;
+            else flips++;
+        }
+        return new FlakinessSummary(flips >= FlakinessThreshold, flips, withCodeChange, unknown, window, recent.Count);
     }
 
     private static string? NoteFor(TransitionKind transition, HistoryPoint point) => (transition, point.Outcome) switch

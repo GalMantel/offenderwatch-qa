@@ -120,3 +120,11 @@ VALUES ('20261126091000_AddRunStatusReason', '10.0.15');
 
 COMMIT;
 
+BEGIN TRANSACTION;
+ALTER TABLE "Runs" ADD "CodeVersion" TEXT NULL;
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261126105009_AddRunCodeVersion', '10.0.15');
+
+COMMIT;
+
