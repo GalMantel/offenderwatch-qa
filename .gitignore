@@ -9,6 +9,19 @@ __pycache__/
 # Generated test reports (recreated on every run)
 automation/reports/
 
+# .NET build output
+bin/
+obj/
+
+# SQLite temporary files (the database itself, platform/server/TestPlatform.Api/data/platform.db,
+# is a deliverable and IS committed, together with its artifacts/ folder)
+*.db-shm
+*.db-wal
+
+# Node
+node_modules/
+platform/client/dist/
+
 # Editor / OS files
 .vscode/
 .idea/
