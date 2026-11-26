@@ -111,6 +111,11 @@ export interface TestData {
   createdAt: string; cleanupStatus: CleanupStatus; cleanedAt: string | null; cleanupNote: string | null
 }
 
+export interface CleanupReport {
+  environmentId: number; environmentName: string; processed: number
+  deleted: number; alreadyGone: number; blocked: number; failed: number
+}
+
 /** An API refusal (4xx/5xx), carrying the server's ProblemDetails title or validation errors. */
 export class ApiError extends Error {
   readonly status: number
@@ -163,6 +168,7 @@ export const api = {
 
   testData: (params: { environmentId?: number; runId?: number; status?: CleanupStatus } = {}) =>
     request<TestData[]>('GET', `/api/test-data${qs(params)}`),
+  cleanTestData: (environmentId: number) => request<CleanupReport>('POST', '/api/test-data/clean', { environmentId }),
 
   evidenceText: async (url: string) => (await fetch(url)).text(),
 }

@@ -7,7 +7,7 @@ and keeps the full history of every test.
 - **Front end:** React 19 + TypeScript + Vite, React Router, the official SignalR client. Charts are hand-written SVG; no UI library.
 - **Real-time:** SignalR
 
-> Work in progress: test-data clean-up (TM-06), the recorded deliverable runs and bonus work follow.
+> Work in progress: the recorded deliverable runs and bonus work follow.
 
 ## 1. Run the API
 
@@ -56,7 +56,7 @@ needs no CORS setup. To use another API address, set `PLATFORM_API` (e.g.
 | **Run** (`/runs/:id`) | TM-02, 03, 08 | Live: each scenario moves Queued → Running → result; totals and a progress bar update; pytest's console streams. **Stop run** button. Each scenario opens to its duration, failure message, stack trace and **evidence**: screenshot, log, and request/response, each marked "unchanged since stored" from its SHA-256 check. Works the same for past runs. |
 | **Tests** (`/tests`) | TM-04 | Every test's current state on each environment: passing / known bug / failing, for how long, and whether it ever changed. |
 | **Test history** (`/tests/:id`) | TM-04, 08 | One test across all runs, oldest → newest: a strip of results with ▼ regression / ▲ recovery marks, a headline ("failing unexpectedly for 2 days, since run #12; last passed run #11"), and every past result linking to its evidence. |
-| **Test data** (`/test-data`) | TM-06 | The data scenarios created, with the run and scenario that created each record. |
+| **Test data** (`/test-data`) | TM-06 | The data scenarios created, with the run and scenario that created each record, and the **Clean test data** button (section 9). |
 | **Environments** (`/environments`) | TM-01 | Add, edit, make default, delete (or archive, when the environment has runs). |
 
 Design choices for a non-technical reader:
@@ -76,8 +76,9 @@ Design choices for a non-technical reader:
 
 ## 2. Database
 
-SQLite file: `server/TestPlatform.Api/data/platform.db` (path set by `ConnectionStrings:Platform`
-in `appsettings.json`). The schema is created by the EF Core migrations in
+SQLite file: `server/TestPlatform.Api/database/platform.db` (path set by `ConnectionStrings:Platform`
+in `appsettings.json`; its own folder, because Windows paths ignore case and `data/` would land in
+the code folder `Data/`). The schema is created by the EF Core migrations in
 `server/TestPlatform.Api/Data/Migrations`. The same schema as plain SQL is in
 `server/schema.sql`, regenerated with:
 
@@ -330,3 +331,46 @@ follows. It also **cross-checks** the file against the automation:
 
 If the file is missing, the verdict says so instead of silently ignoring defects. Manual test
 cases (Part 1) are outside the platform; the verdict notes this.
+
+## 9. Test data and "Clean test data" (TM-06)
+
+**Registration.** The plugin registers every offender and location point the application's API
+creates (a `201`) **the moment it is created**. Each record is attributed to its run and to the
+scenario that created it (section 4). Data created by a bug, for example an invalid payload
+accepted with `201` (BUG-04…07, BUG-13), is registered too. Because registration does not wait for
+clean-up, data left behind by a **stopped or crashed** run is still known.
+
+**Clean test data** (`POST /api/test-data/clean {environmentId}`, button on the *Test data*
+page) deletes that data on the environment through the application's own API:
+
+| Record | What the clean-up does | Ends as |
+|---|---|---|
+| Offender a run left behind | `DELETE /api/offenders/{id}` → `204` | **Deleted** |
+| Offender the test already deleted | `DELETE` → `404` | **Already gone** (the usual case: the suite's `cleanup` fixture deletes its own data) |
+| Location point | The API has **no endpoint** to delete a point (`405`), and deleting its offender should remove it (FR-05) but does not (**BUG-10**). The clean-up looks the point up in its offender's trail by its timestamp. | **Cannot be deleted** (still stored, with the BUG-10 explanation) or **Already gone** |
+| Seeded offender, or a point of one | Never sent to the API. | **Cannot be deleted** ("seeded test data: protected") |
+
+**The seeded data is protected twice, by independent guards:**
+1. **Selection.** The clean-up works only from records that runs registered as created by
+   them. It never lists or searches the application's data, so it cannot pick up anything the
+   platform did not create.
+2. **The delete call.** `TargetAppClient`, the platform's only code that changes the
+   application, refuses to delete an offender in `Cleanup:ProtectedOffenderIds` (1–11)
+   **before any request is sent**, whoever calls it. This mirrors the `SEED_IDS` guard in the
+   suite's own `api/client.py`.
+
+Other rules:
+- Each record is deleted on **the URL its run actually used** (the run's snapshot), not the
+  environment's current URL, which may have been edited since.
+- **Not while a run executes** on that environment (409). Deleting data a running test uses
+  would make the test fail for the wrong reason.
+- **Records are never deleted from the platform.** Only their status changes, so the history
+  of what was created and what was cleaned stays (TM-05). Records that failed or could not be
+  deleted are tried again on the next clean, so the BUG-10 points will be reported as gone
+  automatically once the bug is fixed.
+
+Verified against the Gal instance:
+- a leftover offender was really deleted (a second `DELETE` returns `404`);
+- seeded offender 3 and seeded offender 1's trail were unchanged;
+- every BUG-10 point reported as "still stored" is really in its offender's trail;
+- cleaning during an open run was refused.

@@ -13,10 +13,16 @@ automation/reports/
 bin/
 obj/
 
-# SQLite temporary files (the database itself, platform/server/TestPlatform.Api/data/platform.db,
-# is a deliverable and IS committed, together with its artifacts/ folder)
+# SQLite temporary files
 *.db-shm
 *.db-wal
+
+# The platform's working database and evidence files. They are a deliverable (§5.4): the final
+# recorded runs are committed deliberately with `git add -f`, never by accident while the
+# platform is running and the database is half-written.
+platform/server/TestPlatform.Api/database/
+platform/server/TestPlatform.Api/artifacts/
+platform/server/TestPlatform.Api/Data/*.db
 
 # Node
 node_modules/

@@ -263,8 +263,11 @@ class PlatformReporter:
         if OFFENDER_CREATED.search(path) and created_id is not None:
             record = {"kind": "Offender", "externalId": str(created_id)}
         elif match := LOCATION_CREATED.search(path):
+            # The API answers {"ok": true} without an id. The point's own timestamp (from the request)
+            # identifies it in the offender's trail, so the clean-up can check whether it still exists.
             record = {"kind": "Location", "parentExternalId": match.group(1),
-                      "externalId": str(created_id) if created_id is not None else f"{match.group(1)}@{now_iso()}"}
+                      "externalId": str(created_id) if created_id is not None
+                      else f"{match.group(1)}@{point_timestamp(request) or now_iso()}"}
         if record is None:
             return
         if scenario is not None:
@@ -352,6 +355,13 @@ def failure_message(outcome, report, scenario):
 def http_evidence(exchanges):
     in_body = [e for e in exchanges if e["phase"] == "call"] or [e for e in exchanges if e["phase"] == "setup"]
     return {"final": in_body[-1] if in_body else exchanges[-1], "exchanges": exchanges}
+
+
+def point_timestamp(request):
+    try:
+        return json.loads(request.body).get("timestamp")
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def text_of(body):

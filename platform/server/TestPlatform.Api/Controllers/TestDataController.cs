@@ -13,8 +13,18 @@ namespace TestPlatform.Api.Controllers;
 /// </summary>
 [ApiController]
 [Produces("application/json")]
-public class TestDataController(PlatformDbContext db, TimeProvider clock) : ControllerBase
+public class TestDataController(PlatformDbContext db, TimeProvider clock, TestDataCleaner cleaner) : ControllerBase
 {
+    /// <summary>
+    /// "Clean test data": delete what runs created on an environment, through the application's
+    /// own API. Seeded offenders (1–11) are never touched. Refused (409) while a run executes there.
+    /// </summary>
+    [HttpPost("api/test-data/clean")]
+    [ProducesResponseType<CleanupReportDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<CleanupReportDto> Clean(CleanRequest request, CancellationToken ct) =>
+        cleaner.CleanAsync(request.EnvironmentId!.Value, ct);
+
     /// <summary>Register one record a scenario created. Registering the same record twice is harmless.</summary>
     [HttpPost("api/runs/{runId:int}/test-data")]
     [ProducesResponseType<TestDataDto>(StatusCodes.Status201Created)]

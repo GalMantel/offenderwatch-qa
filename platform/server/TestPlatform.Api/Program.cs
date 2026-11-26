@@ -13,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 // A relative SQLite path is resolved against the project folder, not the shell's
 // current folder, so the API always opens the same database file.
 var connection = new SqliteConnectionStringBuilder(
-    builder.Configuration.GetConnectionString("Platform") ?? "Data Source=data/platform.db");
+    builder.Configuration.GetConnectionString("Platform") ?? "Data Source=database/platform.db");
 if (!Path.IsPathRooted(connection.DataSource))
     connection.DataSource = Path.Combine(builder.Environment.ContentRootPath, connection.DataSource);
 Directory.CreateDirectory(Path.GetDirectoryName(connection.DataSource)!);
@@ -25,6 +25,11 @@ builder.Services.AddScoped<EvidenceStore>();
 builder.Services.AddSingleton<ArtifactPaths>();
 builder.Services.AddSingleton<DefectRegister>();
 builder.Services.AddScoped<HistoryService>();
+
+// --- Test-data clean-up through the application's own API (TM-06) --------------------
+builder.Services.Configure<CleanupOptions>(builder.Configuration.GetSection("Cleanup"));
+builder.Services.AddHttpClient<TargetAppClient>(c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddScoped<TestDataCleaner>();
 
 // --- Runs started by the platform + real-time progress (TM-02, TM-03) ----------------
 builder.Services.Configure<RunnerOptions>(builder.Configuration.GetSection("Runner"));

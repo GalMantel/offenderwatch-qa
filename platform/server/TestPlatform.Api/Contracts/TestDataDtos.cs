@@ -14,6 +14,16 @@ public class RegisterTestDataRequest
     [StringLength(500)] public string? ScenarioExternalId { get; set; }
 }
 
+public class CleanRequest
+{
+    [Required] public int? EnvironmentId { get; set; }
+}
+
+/// <summary>What one clean-up did: how many records it processed and where each ended.</summary>
+public record CleanupReportDto(
+    int EnvironmentId, string EnvironmentName, int Processed,
+    int Deleted, int AlreadyGone, int Blocked, int Failed);
+
 public record TestDataDto(
     int Id, int RunId, int EnvironmentId, string EnvironmentName, string BaseUrl,
     int? TestCaseId, string? ScenarioName,
