@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TestPlatform.Api.Contracts;
 using TestPlatform.Api.Data;
 using TestPlatform.Api.Services;
@@ -8,7 +9,7 @@ namespace TestPlatform.Api.Controllers;
 /// <summary>Evidence files of a scenario result (TM-08).</summary>
 [ApiController]
 [Produces("application/json")]
-public class EvidenceController(EvidenceStore store) : ControllerBase
+public class EvidenceController(EvidenceStore store, PlatformDbContext db, IRunEvents events) : ControllerBase
 {
     /// <summary>
     /// Attach one evidence file to a result (multipart form: kind + file).
@@ -22,6 +23,13 @@ public class EvidenceController(EvidenceStore store) : ControllerBase
     {
         await using var stream = file.OpenReadStream();
         var evidence = await store.SaveAsync(resultId, kind, file.ContentType, stream);
+
+        // A runner reports "finished" first and uploads its evidence afterwards. Re-announce the
+        // result, so a page that is watching the run shows the new evidence without a reload.
+        var result = await db.TestResults.AsNoTracking().Include(r => r.TestCase).Include(r => r.Evidence)
+            .SingleAsync(r => r.Id == resultId);
+        await events.ResultChangedAsync(ResultDto.From(result));
+
         var dto = EvidenceDto.From(evidence);
         return Created(dto.Url, dto);
     }

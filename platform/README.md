@@ -4,10 +4,10 @@ A small full-stack application that runs the Part 3 automation suite, streams it
 and keeps the full history of every test.
 
 - **Back end:** ASP.NET Core Web API (.NET 10 LTS, C#), Swagger, EF Core + SQLite
-- **Front end:** React + Vite *(step 6)*
+- **Front end:** React 19 + TypeScript + Vite, React Router, the official SignalR client. Charts are hand-written SVG; no UI library.
 - **Real-time:** SignalR
 
-> Work in progress. Sections marked *(step n)* are filled in as the platform is built.
+> Work in progress: test-data clean-up (TM-06), the recorded deliverable runs and bonus work follow.
 
 ## 1. Run the API
 
@@ -33,6 +33,46 @@ dotnet run --project server\TestPlatform.Api
 | `Runner:Python` | `.venv/Scripts/python.exe` | The interpreter, relative to the suite's folder. On macOS/Linux: `.venv/bin/python` |
 | `Runner:PlatformUrl` | *(empty)* | The URL the plugin reports back to. Empty means the API's own listening address |
 | `Runner:AllowedMarkers` | `api`, `ui` | The only values a user can pick to run one layer. No free-form arguments reach the command line |
+
+### Run the web app
+
+Requires **Node.js 20+** (verified on 22). In a second terminal:
+
+```powershell
+cd platform\client
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. The dev server forwards `/api` and `/hubs` to the API on
+`http://localhost:5080`, so the browser talks to a single origin and the SignalR WebSocket
+needs no CORS setup. To use another API address, set `PLATFORM_API` (e.g.
+`$env:PLATFORM_API="http://localhost:6000"`).
+
+| Page | Requirement | What it answers |
+|---|---|---|
+| **Dashboard** (`/`) | TM-07 | Per environment: **GO / NO-GO** with its reasons and the run it is based on; any run in progress. Pass rate across runs. The tests **failing now**, how long each has been failing, and when each last passed. |
+| **Runs** (`/runs`) | TM-02 | **Start a run** (environment + full suite / API only / UI only). Every run: environment, status (and why it ended), trigger, start, end, duration, totals. Updates live. |
+| **Run** (`/runs/:id`) | TM-02, 03, 08 | Live: each scenario moves Queued → Running → result; totals and a progress bar update; pytest's console streams. **Stop run** button. Each scenario opens to its duration, failure message, stack trace and **evidence**: screenshot, log, and request/response, each marked "unchanged since stored" from its SHA-256 check. Works the same for past runs. |
+| **Tests** (`/tests`) | TM-04 | Every test's current state on each environment: passing / known bug / failing, for how long, and whether it ever changed. |
+| **Test history** (`/tests/:id`) | TM-04, 08 | One test across all runs, oldest → newest: a strip of results with ▼ regression / ▲ recovery marks, a headline ("failing unexpectedly for 2 days, since run #12; last passed run #11"), and every past result linking to its evidence. |
+| **Test data** (`/test-data`) | TM-06 | The data scenarios created, with the run and scenario that created each record. |
+| **Environments** (`/environments`) | TM-01 | Add, edit, make default, delete (or archive, when the environment has runs). |
+
+Design choices for a non-technical reader:
+- **Status is never colour alone.** Every badge has an icon and a word (✓ Passed, ✕ Failed,
+  ◆ Known bug, ? Unexpected pass, ○ Not run), and the colours are the reserved status colours.
+- **"Unexpected failures" and "known bugs" are always separate,** in every total, filter and
+  page. A known bug is the expected result while it is open, so it is never shown as a new
+  problem.
+- **The pass-rate chart** has one y-axis (0–100 %), one line per environment, a legend and a
+  label on each line's end, a hover tooltip, and a **table view** of the same numbers. Only
+  completed runs are plotted, because a stopped run's rate covers part of the suite. The
+  palette was validated for colour-blind separation and contrast, in light and dark mode.
+- **Dates are DD/MM/YYYY,** the product's own convention (FR-06), in the viewer's time zone.
+- **Live with a safety net:** a "Live" indicator shows the connection state. After a reconnect
+  every page reloads its data, and results never move backwards, so a late message cannot
+  undo newer state.
 
 ## 2. Database
 

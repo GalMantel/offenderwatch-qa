@@ -178,9 +178,12 @@ class PlatformReporter:
             return report
 
         scenario.reports[report.when] = report
-        scenario.log.append(f"{report.when}: {report.outcome}"
-                            f"{' (expected failure: ' + report.wasxfail + ')' if hasattr(report, 'wasxfail') else ''}"
-                            f" in {report.duration:.3f} s")
+        # pytest files an xfail as "skipped" and a non-strict xpass as "passed"; say what it means.
+        if hasattr(report, "wasxfail"):
+            outcome = f"xfailed (known bug: {report.wasxfail})" if report.skipped else f"XPASS (known bug: {report.wasxfail})"
+        else:
+            outcome = report.outcome
+        scenario.log.append(f"{report.when}: {outcome} in {report.duration:.3f} s")
         for title, content in report.sections:
             if title.endswith(f" {report.when}"):
                 scenario.log.append(f"[{title}]\n{content.rstrip()}")
