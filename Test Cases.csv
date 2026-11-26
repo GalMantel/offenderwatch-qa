@@ -1,0 +1,47 @@
+ID,Title,Requirement,Preconditions,Steps,Expected Result,Priority,Type,Status,Bug ID
+TC-01,Pager shows all pages (ceil of total/5),"FR-01, API-01",12 offenders exist,Open offender list; count pages; compare with GET /api/offenders,3 pages; all 12 offenders reachable; totalPages=3,High,UI/API,Failed,BUG-01
+TC-02,Offender list sorted by last name,FR-01,Seed data,Open list; read last names in order across pages,"Alphabetical by last name (Amar, Azulay, Biton, Cohen, Dahan…)",Medium,UI,Passed,
+TC-03,Search by exact-case last name,FR-02,Seed data,"Search ""Amar""",Noa Amar shown,High,UI,Passed,
+TC-04,Search is case-insensitive,"FR-02, API-01",Seed data,"Search ""amar"", ""AMAR"", ""noa""; call GET /api/offenders?search=amar",Noa Amar returned for all,High,UI/API,Failed,BUG-02
+TC-05,Search by substring in middle of name,FR-02,Seed data,"Search ""zul""",Dana Azulay shown,Medium,UI,Passed,
+TC-06,Search by first name,FR-02,Seed data,"Search ""Noa""",Noa Amar shown,Medium,UI,Passed,
+TC-07,Search by full national ID,FR-02,Seed data,"Search ""205432198""",Noa Amar shown,High,UI,Passed,
+TC-08,Search by partial national ID,FR-02,Seed data,"Search ""5432""",Noa Amar shown,Medium,UI,Passed,
+TC-09,Search with no match,FR-02,Seed data,"Search ""xyz""","0 results, clear empty message",Low,Negative,Passed,
+TC-10,Date of birth displayed in UI matches stored value (DD/MM/YYYY),FR-06,Offender created with DOB 15/03/1990 (id 185),1. Create offender with DOB 15/03/1990; 2. Check DOB in offender list; 3. Call GET /api/offenders/185 and compare,"UI shows 15/03/1990, same as API value 1990-03-15",High,UI/Data,Failed,BUG-03
+TC-11,Create rejected when first name is empty,"FR-03, API-03",None,"UI: Open Add offender; leave first name empty; fill others validly; save. API: POST /api/offenders with firstName """" → check status","UI: error shown, not saved. API: 400 with error message. Count unchanged.",High,UI/API-Negative,Passed,
+TC-12,Create rejected when last name is empty,FR-03,None,Open Add offender; leave last name empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Failed,BUG-04
+TC-13,Create rejected when national ID is empty,FR-03,None,Open Add offender; leave national ID empty; fill others validly; save,Error shown; offender not saved; count unchanged,High,Negative,Failed,BUG-04
+TC-14,Create rejected for duplicate national ID,FR-03,Noa Amar exists with ID 205432198,Create offender with national ID 205432198,Already exists error; not saved,High,Negative,Failed,BUG-05
+TC-15,Create rejected for future date of birth,FR-03,None,Create offender with DOB 01/06/2027,Error shown; not saved,Medium,Negative,Failed,BUG-06
+TC-16,Create rejected when first name is only spaces,FR-03,None,"Enter ""   "" as first name; fill others validly; save",Error shown; not saved,Medium,Negative,Passed,
+TC-17,Create valid offender saves all fields,FR-03,None,"Create QA Valid, ID 900000008, DOB 15/03/1990, Medium, Active; open record",Saved; all fields match input; count +1,High,UI,Failed,BUG-03
+TC-18,API: create valid offender returns 201,API-02,None,POST /api/offenders with valid payload,"201 Created, body contains new id",High,API,Passed,
+TC-19,API: missing required fields rejected with 400,"API-03, FR-03",None,"POST /api/offenders with lastName """" ; then with nationalId """"",400 with error; not saved,High,API/Negative,Failed,BUG-04
+TC-20,API: duplicate national ID rejected with 400,"API-03, FR-03",Noa Amar exists (205432198),POST /api/offenders with nationalId 205432198,400 with error; not saved,High,API/Negative,Failed,BUG-05
+TC-21,API: future DOB rejected with 400,"API-03, FR-03",None,POST /api/offenders with dateOfBirth 2027-06-01,400 with error; not saved,Medium,API/Negative,Failed,BUG-06
+TC-22,API: invalid risk level / status rejected with 400,"API-03, FR-03",None,"POST with riskLevel ""Extreme""; then status ""Sleeping""",400 with error; not saved,Medium,API/Negative,Failed,BUG-07
+TC-23,API: unknown offender returns 404,API-02,Id 999999 does not exist,GET /api/offenders/999999,404 Not Found,Medium,API/Negative,Failed,BUG-08
+TC-24,API: trail of unknown offender returns 404,API-02,Id 999999 does not exist,GET /api/offenders/999999/trail,404 Not Found,Medium,API/Negative,Failed,BUG-08
+TC-25,API: delete offender returns 204,"API-02, FR-05",Offender created by test,DELETE /api/offenders/{id},204 No Content,High,API,Passed,
+TC-26,Edit risk level only; change is saved and other fields unchanged,FR-04,"Offender id 194 exists (Edit Test, Low, Active, DOB 1985-04-10)",1. Edit offender; 2. Change only Risk level Low→High; 3. Save; 4. GET /api/offenders/194,riskLevel = High; all other fields identical to before,High,UI/API,Failed,BUG-09
+TC-27,"Edit first name, DOB and status; changes are saved",FR-04,Offender id 194 exists,"Edit first name→Edit2, DOB→20/07/1986, status→Inactive; save; GET /api/offenders/194",All 3 fields updated as entered,High,UI/API,Passed,
+TC-28,Unchanged fields keep their values after edit,FR-04,Offender id 194 with riskLevel High,Edit other fields only (not risk level); save; GET /api/offenders/194,riskLevel still High,High,UI/API,Failed,BUG-09
+TC-29,Cancel on delete confirmation keeps the offender,FR-05,Offender exists,Click Delete; click Cancel,Offender still in list,Medium,UI,Passed,
+TC-30,Delete removes offender and all its trail points,"FR-05, API-05","Offender id 194 with 2 points (217, 218)",Delete offender; GET /api/offenders/194/trail; GET /api/stats,Offender gone; trail 404; points count -2,High,UI/API/Data,Failed,BUG-10
+TC-31,Stats update after adding location points,"FR-11, API-05",Stats baseline 216 points,Add 2 points via UI; check top bar and /api/stats,Points count +2 (218) in both,Medium,UI/API,Passed,
+TC-32,API returns trail in chronological order,API-04,Seed offender David Cohen (id 1) with 16 points,GET /api/offenders/1/trail; check timestamps,Timestamps ascending (oldest first),High,API,Failed,BUG-11
+TC-33,Trail table shows points oldest → newest,FR-07,Seed offender David Cohen,Select David Cohen; read timestamps in trail table,Timestamps ascending,High,UI,Failed,BUG-11
+TC-34,Latest reading shows most recent point,FR-09,Seed offender David Cohen,Select David Cohen; compare Latest reading with newest point in API,"23 km/h, 68%, signal 1; Last seen 14:29",High,UI/API,Failed,BUG-12
+TC-35,Map line follows chronological order,FR-07,Seed offender David Cohen,Select David Cohen; view line on map,Line connects points oldest→newest as a continuous path,High,UI,Failed,BUG-11
+TC-36,Clicking a map point shows its recorded data,FR-08,Seed offender David Cohen (id 1),"1. Select David Cohen; 2. Click point #2 on map, compare popup with API id 2; 3. Click point #3, compare popup with API id 3","Popup values match API: #2 = 10:10, 15.5 km/h, 83%, signal 1/5; #3 = 13:21, 19.6 km/h, 71%, signal 5/5",Medium,UI/API,Passed,
+TC-37,API: valid boundary location values accepted,"FR-10, API-02",Offender exists,"POST locations with lat ±90, lon ±180, speed 0, battery 0 and 100, signal 1 and 5",201 Created for each; points stored,Medium,API,Passed,
+TC-38,API: out-of-range coordinates rejected,"FR-10, API-03",Offender exists,"POST locations with lat 90.0001, lat -91, lon 180.5, lon -181",400 for each; nothing stored,High,API/Negative,Failed,BUG-13
+TC-39,API: negative speed rejected,"FR-10, API-03",Offender exists,POST location with speedKmh -1,400; nothing stored,Medium,API/Negative,Failed,BUG-13
+TC-40,API: battery outside 0-100 rejected,"FR-10, API-03",Offender exists,POST locations with batteryPct -1 and 101,400 for each; nothing stored,High,API/Negative,Failed,BUG-13
+TC-41,API: signal outside 1-5 rejected,"FR-10, API-03",Offender exists,POST locations with signal 0 and 6,400 for each; nothing stored,Medium,API/Negative,Failed,BUG-13
+TC-42,API: add location to unknown offender returns 404,API-02,Id 999999 does not exist,POST /api/offenders/999999/locations,404 Not Found,Medium,API/Negative,Passed,
+TC-43,UI: add-location form rejects invalid values,FR-10,Offender UI Loc (id 198) exists,"Add location 5 times, each with one invalid field: lat 91, lon 181, speed -1, battery 101, signal 6",Error shown each time; nothing saved,High,UI/Negative,Failed,BUG-14
+TC-44,Offender page handles out-of-range reading without crashing,"FR-07, FR-08, FR-09",Offender with a point where signal = 6 (id 198),Select the offender in the list; check Console,"Map, trail and latest reading displayed; no JS error",High,UI/Negative,Failed,BUG-15
+TC-45,Stats offenders/active counts match real data,"FR-11, API-05",Any state,GET /api/stats; count offenders and Active from GET /api/offenders,totalOffenders and activeOffenders equal real counts,High,API/Data,Passed,
+TC-46,Stats trail-points count matches points of existing offenders,"FR-11, API-05",Offenders have been deleted,GET /api/stats; sum trail lengths of all existing offenders,totalLocationPoints equals sum (151),High,API/Data,Failed,BUG-10
