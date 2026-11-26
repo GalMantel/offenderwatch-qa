@@ -70,6 +70,9 @@ to delete a parent that history points to.
 | `GET /api/runs`, `GET /api/runs/{id}` | 02 | Runs list (newest first, with totals and duration) and one run with every scenario result and its evidence. |
 | `GET /api/runs/{id}/console` | 02 | Full pytest console output of a run the platform started. |
 | SignalR hub `/hubs/runs` | 03 | Live progress (see section 6). |
+| `GET /api/tests?environmentId=` | 04 | Every test with its current state on each environment: latest outcome, current streak, last passed. |
+| `GET /api/tests/{id}/history?environmentId=` | 04 | One test's results across all runs, oldest → newest, per environment, with transitions marked (see section 7). |
+| `GET /api/dashboard?trendLimit=30` | 07 | Latest run and go / no-go verdict per environment, the pass-rate trend, and the currently failing tests. |
 | `GET /api/evidence/{id}` | 08 | Download an evidence file. |
 | `GET /api/test-data?environmentId=&runId=&status=` | 06 | Accumulated test data, with the run and scenario that created it. |
 
@@ -218,3 +221,72 @@ The real-time design:
   snapshot, and later ones come live.
 - **Live, not replayed.** Each message is sent the moment pytest reports the event (section 4).
   The test of step 4 measured results arriving spread across the whole run.
+
+## 7. Test history and transitions (TM-04)
+
+History is **per test and per environment**. A test that passes on one instance and fails on
+another has two separate histories: comparing them would report "transitions" that are only
+differences between two systems. Nothing about history is stored. It is computed on every
+request from the append-only results, so it can never disagree with them
+(`Services/HistoryAnalyzer.cs`, pure logic without database access; `Services/HistoryService.cs`).
+
+**Each result is compared with what is expected of the test.** This is the same idea as
+`xfail_strict` in Part 3:
+
+| State | Outcomes | Meaning |
+|---|---|---|
+| **Passing** | `Passed` | The requirement is met. |
+| **Known bug** | `ExpectedFail` | It fails because of its documented `BUG-xx`. This is expected while the bug is open, so it is *not* a failure of the build. |
+| **Failing** | `Failed`, `Error`, `UnexpectedPass` | Nobody expected this. An unexpected pass counts: the bug may be fixed, or the test stopped testing; someone must look. |
+| *(not executed)* | `Skipped`, `NotRun` | Shown in the timeline, but never causes or hides a transition. |
+
+| Transition | From → to | Shown as |
+|---|---|---|
+| **Regression** | Passing or Known bug → **Failing** | "Started failing unexpectedly", or for an `UnexpectedPass` "Passed although marked as BUG-xx: retest the bug" |
+| **Recovery** | **Failing** → Passing or Known bug | "Passing again" / "Back to its expected result (BUG-xx)" |
+| Known bug appeared | Passing → Known bug | The test now fails because of a documented bug. |
+| Bug fixed | Known bug → Passing | The bug was fixed, and its `xfail` mark was removed. |
+
+Each result is compared with the previous **executed** result of the same test on the same
+environment. The **current streak** answers the TM-04 questions at a glance:
+- `currentState` + `since` + `streakLength` answer "failing since 26/11, 3 runs".
+- `lastPassedAt` / `lastPassedRunId` answer "when did it last pass?".
+- `regressions` / `recoveries` count how often it changed state. This is the basis for
+  flakiness (bonus B-01).
+
+Example: the Part 3 BUG-15 test, before its timing race was fixed, would show
+`ExpectedFail → UnexpectedPass → ExpectedFail`. That is a **regression** ("passed although
+marked as BUG-15") followed by a **recovery** ("back to its expected result"). This is how the
+race was found.
+
+## 8. Summary dashboard and go / no-go verdict (TM-07)
+
+`GET /api/dashboard` returns:
+- **for each active environment:** its latest run (running or not), its latest finished run,
+  and the **verdict** for it;
+- **the pass-rate trend** over the last finished runs, oldest → newest:
+  - `passRate` = passed ÷ executed;
+  - `expectedRate` = (passed + expected failures) ÷ executed, the share of tests behaving as
+    expected;
+  - skipped and not-run results are not "executed";
+- **the currently failing tests:** those whose latest executed result is *Failing*, with
+  "failing since" (the first failure of the current streak), how many runs that streak lasted,
+  and when the test last passed. Longest-failing first.
+
+**Verdict rule:** the same rule as the Part 4 dashboard, applied to the latest **finished** run
+of each environment. **NO-GO** if any of these holds, otherwise **GO**:
+1. the latest run did not complete (stopped or aborted: its evidence is incomplete);
+2. it has unexpected failures (`Failed`, `Error`, `UnexpectedPass`);
+3. a requirement has a failing test (`Failed`, `Error`, or `ExpectedFail`, since a known bug
+   still violates its requirement);
+4. a Critical or High defect is not Closed.
+
+**Defects come from the same file as Part 4,** `automation/docs/bugs.csv` (setting
+`Verdict:BugsCsv`). The platform does not keep a second copy of the bug list that could drift
+from the bug reports. It reads the file on every request: edit a bug's status, and the verdict
+follows. It also **cross-checks** the file against the automation:
+- "BUG-xx is Closed in the register, but its test still reproduces it";
+- "BUG-xx is Open, but its test passed: retest it".
+
+If the file is missing, the verdict says so instead of silently ignoring defects. Manual test
+cases (Part 1) are outside the platform; the verdict notes this.

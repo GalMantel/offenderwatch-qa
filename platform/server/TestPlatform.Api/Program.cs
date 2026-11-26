@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.Data.Sqlite;
@@ -23,6 +23,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RunReporter>();
 builder.Services.AddScoped<EvidenceStore>();
 builder.Services.AddSingleton<ArtifactPaths>();
+builder.Services.AddSingleton<DefectRegister>();
+builder.Services.AddScoped<HistoryService>();
 
 // --- Runs started by the platform + real-time progress (TM-02, TM-03) ----------------
 builder.Services.Configure<RunnerOptions>(builder.Configuration.GetSection("Runner"));
